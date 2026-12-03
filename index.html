@@ -150,6 +150,21 @@
       scrollbar-width: none;
     }
 
+    #chart-scale-stage {
+      transform-origin: top left;
+    }
+
+    body.is-dragging-graph {
+      touch-action: none !important;
+      overscroll-behavior: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+    body.is-dragging-graph #chart-scroll-container {
+      overflow-x: hidden !important;
+      touch-action: none !important;
+    }
+
     /* Mobile tab visibility (< 1280px). Desktop (xl: >= 1280px) always shows workspace side-by-side */
     @media (max-width: 1279px) {
       body {
@@ -171,20 +186,6 @@
       #screen-workspace {
         padding-top: 12px;
         padding-bottom: 16px;
-      }
-      #chart-scale-stage {
-        transform-origin: top left;
-      }
-    }
-
-    @media (min-width: 1280px) {
-      #chart-scale-outer {
-        width: auto !important;
-        height: auto !important;
-        margin: 0 auto;
-      }
-      #chart-scale-stage {
-        transform: none !important;
       }
     }
 
@@ -239,7 +240,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen" data-mobile-tab="vitals">
+<body class="min-h-screen" data-mobile-tab="patient">
   <!-- Toast -->
   <div id="toast" class="no-print fixed bottom-20 left-4 right-4 xl:left-auto xl:bottom-5 xl:right-5 z-50 hidden items-center justify-center xl:justify-start gap-2 rounded-xl bg-[#3A2518] text-[#FFFDF9] px-4 py-3 text-sm font-bold shadow-xl border border-[#5C3D2A]">
     <span id="toast-msg">저장되었습니다.</span>
@@ -347,7 +348,7 @@
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm sm:text-base font-extrabold text-[#3D2516] flex items-center gap-2">
               <span class="w-1.5 h-5 rounded-full bg-[#7C5233]"></span>
-              1. 시작 시간 &amp; 약물 자동 기입
+              시작 시간 &amp; 약물 자동 기입
             </h2>
             <span id="panel-wt-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#EFE3D4] text-[#5C3A21] shrink-0">체중 미입력</span>
           </div>
@@ -494,7 +495,7 @@
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm sm:text-base font-extrabold text-[#3D2516] flex items-center gap-2">
             <span class="w-1.5 h-5 rounded-full bg-[#B4533C]"></span>
-            2. 5분 간격 바이탈 기록
+            5분 간격 바이탈 기록
           </h2>
           <span id="slot-clock-label" class="text-xs sm:text-sm font-extrabold px-3 py-1 rounded-lg bg-[#7C5233] text-[#FFFDF9] tabular-nums shadow-xs">16:05 (+0분)</span>
         </div>
@@ -502,10 +503,14 @@
         <!-- Recorded Slots Quick Jump Strip -->
         <div class="space-y-1">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-[#6E5442]">기록된 타임라인 (탭하여 이동)</span>
+            <span class="text-[11px] font-bold text-[#6E5442]">기록된 타임라인 (클릭/탭하여 이동)</span>
             <span id="slot-recorded-count" class="text-[11px] font-extrabold text-[#7C5233] tabular-nums">0 / 36칸</span>
           </div>
-          <div id="slot-timeline-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div class="flex items-center gap-1">
+            <button id="btn-timeline-left" type="button" aria-label="타임라인 왼쪽으로" class="shrink-0 w-7 h-[34px] rounded-lg bg-[#F3EAE0] hover:bg-[#E8D9C8] border border-[#D4BFA8] text-[#4E3A2C] font-extrabold text-sm flex items-center justify-center cursor-pointer">‹</button>
+            <div id="slot-timeline-strip" class="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            <button id="btn-timeline-right" type="button" aria-label="타임라인 오른쪽으로" class="shrink-0 w-7 h-[34px] rounded-lg bg-[#F3EAE0] hover:bg-[#E8D9C8] border border-[#D4BFA8] text-[#4E3A2C] font-extrabold text-sm flex items-center justify-center cursor-pointer">›</button>
+          </div>
         </div>
 
         <!-- Slot Navigator (-5m / select / +5m) -->
@@ -627,14 +632,16 @@
 
     <!-- RIGHT: ACTIVE EDITABLE A4 ANESTHESIA RECORD (Tab 3 on mobile) -->
     <div id="pane-chart" class="w-full min-w-0 flex flex-col items-stretch xl:items-center">
-      <!-- Mobile Chart Zoom & Tip Bar (< xl) -->
-      <div id="chart-zoom-bar" class="no-print xl:hidden mb-3 rounded-2xl bg-[#FFFDF9] border border-[#DFD2C0] p-2.5 flex flex-wrap items-center justify-between gap-2 shadow-xs">
-        <div class="flex items-center gap-1.5">
+      <!-- Chart Zoom & Tip Bar (Mobile + Desktop) -->
+      <div id="chart-zoom-bar" class="no-print w-full max-w-[960px] mb-3 rounded-2xl bg-[#FFFDF9] border border-[#DFD2C0] p-2.5 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="hidden sm:inline text-xs font-extrabold text-[#5C4535] mr-1">차트 배율</span>
           <button type="button" data-zoom="fit" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#7C5233] text-[#FFFDF9]">화면 맞춤</button>
           <button type="button" data-zoom="1" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#F3EAE0] text-[#4E3A2C] border border-[#D8C8B4]">100%</button>
-          <button type="button" data-zoom="1.3" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#F3EAE0] text-[#4E3A2C] border border-[#D8C8B4]">130%</button>
+          <button type="button" data-zoom="1.25" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#F3EAE0] text-[#4E3A2C] border border-[#D8C8B4]">125%</button>
+          <button type="button" data-zoom="1.5" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#F3EAE0] text-[#4E3A2C] border border-[#D8C8B4]">150%</button>
         </div>
-        <span class="text-[11px] font-bold text-[#6E5442]">확대 시 기호 위아래 드래그 가능</span>
+        <span class="text-[11px] font-bold text-[#6E5442]">그래프 기호 위아래 드래그로 수치 조절</span>
       </div>
 
       <div id="chart-scroll-container" class="w-full overflow-x-auto pb-2">
@@ -948,19 +955,19 @@
   <!-- MOBILE BOTTOM NAVIGATION BAR (< xl, Hidden on Print) -->
   <nav id="mobile-bottom-nav" class="no-print xl:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 backdrop-blur border-t border-[#DFD2C0] shadow-[0_-4px_20px_rgba(44,33,27,0.08)]" aria-label="모바일 주요 메뉴">
     <div class="grid grid-cols-3 max-w-lg mx-auto px-2 pt-1.5 pb-1.5 gap-1">
-      <button type="button" data-tab="vitals" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer bg-[#F3EAE0] text-[#5C3A21] font-extrabold">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2.5-6 4 12 2.5-6H21" />
-        </svg>
-        <span class="text-xs leading-tight">바이탈 입력</span>
-        <span id="nav-vitals-sub" class="text-[10px] font-bold text-[#7C5233] tabular-nums leading-tight">16:05</span>
-      </button>
-      <button type="button" data-tab="patient" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer text-[#6E5442] font-bold hover:bg-[#F7F1E8]">
+      <button type="button" data-tab="patient" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer bg-[#F3EAE0] text-[#5C3A21] font-extrabold">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
         <span class="text-xs leading-tight">환자 · 약물</span>
-        <span class="text-[10px] font-semibold text-[#8B7360] leading-tight">기본/전처치</span>
+        <span class="text-[10px] font-semibold text-[#7C5233] leading-tight">기본/전처치</span>
+      </button>
+      <button type="button" data-tab="vitals" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer text-[#6E5442] font-bold hover:bg-[#F7F1E8]">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2.5-6 4 12 2.5-6H21" />
+        </svg>
+        <span class="text-xs leading-tight">바이탈 입력</span>
+        <span id="nav-vitals-sub" class="text-[10px] font-bold text-[#8B7360] tabular-nums leading-tight">16:05</span>
       </button>
       <button type="button" data-tab="chart" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer text-[#6E5442] font-bold hover:bg-[#F7F1E8]">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1462,7 +1469,7 @@
         if (Number.isFinite(s.inh)) {
           const y = inhValToY(s.inh);
           parts.push(`<path d="M${cx - 3} ${y - 1} L${cx - 0.5} ${y + 2.5} L${cx + 4} ${y - 3.5}" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="inh" cx="${cx}" cy="${y}" r="9" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="inh" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
         }
         if (Number.isFinite(s.sys) && Number.isFinite(s.dia)) {
           parts.push(`<line x1="${cx}" y1="${vitalValToY(s.sys)}" x2="${cx}" y2="${vitalValToY(s.dia)}" stroke="#444444" stroke-width="0.7" stroke-dasharray="1.5,1.5" pointer-events="none" />`);
@@ -1470,32 +1477,32 @@
         if (Number.isFinite(s.pulse)) {
           const y = vitalValToY(s.pulse);
           parts.push(`<circle cx="${cx}" cy="${y}" r="2.6" fill="#111111" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="pulse" cx="${cx}" cy="${y}" r="9" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="pulse" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
         }
         if (Number.isFinite(s.resp)) {
           const y = vitalValToY(s.resp);
           parts.push(`<circle cx="${cx}" cy="${y}" r="2.9" fill="#FFFFFF" stroke="#111111" stroke-width="1.3" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="resp" cx="${cx}" cy="${y}" r="9" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="resp" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
         }
         if (Number.isFinite(s.etco2)) {
           const y = vitalValToY(s.etco2);
           parts.push(`<path d="M${cx - 2.8} ${y - 2.8} L${cx + 2.8} ${y + 2.8} M${cx + 2.8} ${y - 2.8} L${cx - 2.8} ${y + 2.8}" fill="none" stroke="#111111" stroke-width="1.3" stroke-linecap="round" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="etco2" cx="${cx}" cy="${y}" r="9" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="etco2" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
         }
         if (Number.isFinite(s.sys)) {
           const y = vitalValToY(s.sys);
           parts.push(`<path d="M${cx - 3.1} ${y - 3} L${cx} ${y + 1.4} L${cx + 3.1} ${y - 3}" fill="none" stroke="#111111" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="sys" cx="${cx}" cy="${y}" r="9" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="sys" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
         }
         if (Number.isFinite(s.dia)) {
           const y = vitalValToY(s.dia);
           parts.push(`<path d="M${cx - 3.1} ${y + 3} L${cx} ${y - 1.4} L${cx + 3.1} ${y + 3}" fill="none" stroke="#111111" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="dia" cx="${cx}" cy="${y}" r="9" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="dia" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
         }
         if (Number.isFinite(s.mean)) {
           const y = vitalValToY(s.mean);
           parts.push(`<line x1="${cx - 3.6}" y1="${y}" x2="${cx + 3.6}" y2="${y}" stroke="#111111" stroke-width="1.6" stroke-linecap="round" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="mean" cx="${cx}" cy="${y}" r="9" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="mean" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
         }
         if (s.surgStart) {
           parts.push(`<circle cx="${cx}" cy="${INH_H + 7}" r="4.1" fill="#FFFFFF" stroke="#111111" stroke-width="1.2" /><circle cx="${cx}" cy="${INH_H + 7}" r="1.4" fill="#111111" />`);
@@ -1595,7 +1602,10 @@
           return `<button type="button" data-jump-slot="${i}" class="slot-chip shrink-0 min-h-[34px] px-2.5 rounded-lg text-xs font-extrabold border tabular-nums transition cursor-pointer ${cls}">${clk}${marker}${hasData && !isSel ? ' ●' : ''}</button>`;
         }).join('');
         const activeChip = strip.querySelector(`[data-jump-slot="${appState.selectedSlot}"]`);
-        if (activeChip) activeChip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        if (activeChip) {
+          const targetLeft = activeChip.offsetLeft - (strip.clientWidth / 2) + (activeChip.offsetWidth / 2);
+          strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        }
       }
     }
 
@@ -2410,6 +2420,19 @@
       dragTooltip.style.top = `${y}px`;
     }
 
+    // Prevent mobile browser scroll hijacking when touching a drag handle
+    graphSvg.addEventListener('touchstart', (e) => {
+      if (e.target.closest('.drag-handle')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    window.addEventListener('touchmove', (e) => {
+      if (dragState) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
     graphSvg.addEventListener('pointerdown', (e) => {
       const handle = e.target.closest('.drag-handle');
       if (handle) {
@@ -2417,7 +2440,8 @@
         const slotIdx = parseInt(handle.dataset.slot, 10);
         const metric = handle.dataset.metric;
         appState.selectedSlot = slotIdx;
-        dragState = { slotIdx, metric };
+        dragState = { slotIdx, metric, pointerId: e.pointerId };
+        document.body.classList.add('is-dragging-graph');
         try { graphSvg.setPointerCapture(e.pointerId); } catch (err) {}
         renderSlotDropdown();
         loadSlotIntoEditor();
@@ -2434,8 +2458,9 @@
       loadSlotIntoEditor();
     });
 
-    graphSvg.addEventListener('pointermove', (e) => {
+    window.addEventListener('pointermove', (e) => {
       if (!dragState) return;
+      if (dragState.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
       e.preventDefault();
       const rect = graphSvg.getBoundingClientRect();
       const svgY = ((e.clientY - rect.top) / rect.height) * TOTAL_H;
@@ -2452,16 +2477,18 @@
 
     function endDrag(e) {
       if (!dragState) return;
-      const { metric, slotIdx } = dragState;
+      if (e && dragState.pointerId !== undefined && e.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
+      const { metric, slotIdx, pointerId } = dragState;
       const finalVal = curPage().slots[slotIdx][metric];
       dragState = null;
+      document.body.classList.remove('is-dragging-graph');
       dragTooltip.classList.add('hidden');
-      try { if (e && e.pointerId !== undefined) graphSvg.releasePointerCapture(e.pointerId); } catch (err) {}
+      try { if (pointerId !== undefined) graphSvg.releasePointerCapture(pointerId); } catch (err) {}
       loadSlotIntoEditor();
       showToast(`${METRIC_LABELS[metric]} → ${finalVal}${metric === 'inh' ? '%' : ''} 변경됨`);
     }
-    graphSvg.addEventListener('pointerup', endDrag);
-    graphSvg.addEventListener('pointercancel', endDrag);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
 
     // ── Event Listeners ──
     document.getElementById('page-tabs-wrap').addEventListener('click', (e) => {
@@ -2505,13 +2532,26 @@
       });
     });
 
-    document.getElementById('slot-timeline-strip').addEventListener('click', (e) => {
+    const timelineStrip = document.getElementById('slot-timeline-strip');
+    timelineStrip.addEventListener('click', (e) => {
       const chip = e.target.closest('.slot-chip');
       if (!chip) return;
       appState.selectedSlot = parseInt(chip.dataset.jumpSlot, 10) || 0;
       renderGraphSvg();
       renderSlotDropdown();
       loadSlotIntoEditor();
+    });
+    timelineStrip.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        timelineStrip.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+    document.getElementById('btn-timeline-left').addEventListener('click', () => {
+      timelineStrip.scrollBy({ left: -180, behavior: 'smooth' });
+    });
+    document.getElementById('btn-timeline-right').addEventListener('click', () => {
+      timelineStrip.scrollBy({ left: 180, behavior: 'smooth' });
     });
 
     document.getElementById('ctrl-slot').addEventListener('change', (e) => {
@@ -2832,8 +2872,8 @@
       });
     });
 
-    // Mobile A4 Chart Zoom / Auto-Fit
-    let currentChartZoom = 'fit';
+    // A4 Chart Zoom / Auto-Fit (Mobile + Desktop)
+    let currentChartZoom = window.innerWidth >= 1280 ? '1' : 'fit';
     function applyChartZoom(mode = currentChartZoom) {
       currentChartZoom = mode;
       const outer = document.getElementById('chart-scale-outer');
@@ -2851,22 +2891,15 @@
         }`;
       });
 
-      if (window.innerWidth >= 1280) {
-        outer.style.width = '';
-        outer.style.height = '';
-        stage.style.transform = '';
-        return;
-      }
-
       const sheetW = sheet.offsetWidth || 794;
       const sheetH = sheet.offsetHeight || 1112;
       const availW = Math.max(280, container.clientWidth - 2);
       const scale = mode === 'fit' ? Math.min(1, availW / sheetW) : parseFloat(mode) || 1;
 
-      stage.style.transform = `scale(${scale})`;
+      stage.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
       outer.style.width = `${Math.ceil(sheetW * scale)}px`;
       outer.style.height = `${Math.ceil(sheetH * scale)}px`;
-      outer.style.margin = scale <= availW / sheetW ? '0 auto' : '0';
+      outer.style.margin = (sheetW * scale) <= availW ? '0 auto' : '0';
     }
 
     document.querySelectorAll('.chart-zoom-btn').forEach(btn => {
@@ -2929,7 +2962,7 @@
     buildMedRows();
     document.getElementById('vitals-y-axis').innerHTML = buildVitalsYAxisHtml();
     loadDemoData();
-    applyChartZoom('fit');
+    applyChartZoom(currentChartZoom);
   </script>
 </body>
 </html>
