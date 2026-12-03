@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="마취 차트 기록" />
+  <meta name="theme-color" content="#7C5233" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <title>마취 차트 기록</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: #FAF6F0;
+      color: #2C211B;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* ── Printable A4 Sheet Styling ── */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 294mm;
+      background: #FFFFFF;
+      color: #111111;
+      padding: 7.5mm 7.5mm 6mm 7.5mm;
+      box-sizing: border-box;
+      box-shadow: 0 10px 30px rgba(44, 33, 27, 0.12);
+      border: 1px solid #E6DCCE;
+      font-family: Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      position: relative;
+    }
+
+    .chart-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 10px;
+      color: #111111;
+      padding: 0 2px;
+      line-height: 1.2;
+    }
+    .chart-input:focus {
+      background: #FFF9EC;
+    }
+    .chart-textarea {
+      background: transparent;
+      border: none;
+      outline: none;
+      width: 100%;
+      height: 100%;
+      resize: none;
+      font-size: 9.5px;
+      color: #111111;
+      line-height: 1.3;
+      padding: 2px 3px;
+    }
+    .chart-textarea:focus {
+      background: #FFF9EC;
+    }
+
+    .double-bottom {
+      border-bottom: 3px double #111111;
+    }
+
+    .asa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .asa-btn.active {
+      border: 1.5px solid #111111;
+      background: #EFE7DC;
+    }
+
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .chk-label input[type="checkbox"] {
+      width: 10px;
+      height: 10px;
+      accent-color: #111111;
+      margin: 0;
+    }
+
+    .drag-handle {
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    #print-all-pages {
+      display: none;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print, #screen-workspace {
+        display: none !important;
+      }
+      #print-all-pages {
+        display: block !important;
+      }
+      #print-all-pages .a4-sheet {
+        width: 210mm !important;
+        min-height: 295mm !important;
+        height: 295mm !important;
+        margin: 0 auto !important;
+        padding: 6.5mm 7mm 5.5mm 7mm !important;
+        border: none !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      #print-all-pages .a4-sheet:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .asa-btn.active {
+        background: transparent !important;
+        border: 1.5px solid #000000 !important;
+      }
+      .chart-input::placeholder,
+      .chart-textarea::placeholder {
+        color: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Toast -->
+  <div id="toast" class="no-print fixed bottom-4 right-4 z-50 hidden items-center gap-2 rounded-lg bg-[#4A3222] text-[#FFFDF9] px-4 py-2.5 text-xs font-semibold shadow-lg">
+    <span id="toast-msg">저장되었습니다.</span>
+  </div>
+
+  <!-- Live Drag Tooltip -->
+  <div id="drag-tooltip" class="no-print fixed z-50 hidden pointer-events-none rounded-md bg-[#4A3222] text-[#FFFDF9] px-2.5 py-1 text-xs font-extrabold shadow-md tabular-nums"></div>
+
+  <!-- Top Control Bar (Hidden on Print) -->
+  <header class="no-print sticky top-0 z-30 bg-[#FFFDF9]/95 backdrop-blur border-b border-[#E6DCCE]">
+    <div class="max-w-[1560px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#7C5233] text-[#FFFDF9] flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2.5-6 4 12 2.5-6H21" />
+          </svg>
+        </div>
+        <h1 class="text-sm sm:text-base font-extrabold text-[#2C211B] truncate">마취 차트 기록</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btn-install" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#7C5233] text-[#FFFDF9] hover:bg-[#664228] transition cursor-pointer" title="홈 화면에 앱으로 설치">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          <span>앱 설치</span>
+        </button>
+        <button id="btn-demo" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#F3EAE0] text-[#6B4423] hover:bg-[#E8D9C8] border border-[#DECBB7] transition cursor-pointer">
+          예시
+        </button>
+        <button id="btn-clear" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#665244] hover:bg-[#EFE7DC] border border-[#E3D8C8] transition cursor-pointer">
+          초기화
+        </button>
+        <button id="btn-save-menu" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#5C4033] text-[#FFFDF9] hover:bg-[#493227] shadow-xs transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+          </svg>
+          <span>저장</span>
+        </button>
+        <button id="btn-print" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#7C5233] text-[#FFFDF9] hover:bg-[#664228] shadow-xs transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>A4 인쇄 / PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Multi-Page Bar (1장, 2장, 3장... + 다음 장 추가) -->
+    <div class="border-t border-[#EFE7DC] bg-[#F7F1E8]/90">
+      <div class="max-w-[1560px] mx-auto px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 overflow-x-auto">
+        <div class="flex items-center gap-1.5" id="page-tabs-wrap"></div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-add-page" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#7C5233] text-[#FFFDF9] hover:bg-[#664228] transition cursor-pointer whitespace-nowrap">
+            + 다음 장 추가 (+3시간)
+          </button>
+          <button id="btn-del-page" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-[#963C2E] bg-[#FAF0EB] hover:bg-[#F2DDD4] border border-[#E5C5B8] transition cursor-pointer whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed">
+            현재 장 삭제
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SCREEN WORKSPACE (Hidden when printing; #print-all-pages prints ALL sheets) -->
+  <div id="screen-workspace" class="max-w-[1560px] mx-auto px-3 sm:px-5 py-4 flex flex-col xl:flex-row gap-5 items-start justify-center">
+
+    <!-- LEFT: Enlarged Auto-Entry Panel -->
+    <aside class="no-print w-full xl:w-[450px] shrink-0 space-y-3.5 xl:sticky xl:top-24">
+      <!-- Panel 1 -->
+      <div class="bg-[#FFFDF9] rounded-xl border border-[#E6DCCE] shadow-xs p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-[#5C3A21] flex items-center gap-1.5">
+            <span class="w-1.5 h-4 rounded-full bg-[#7C5233]"></span>
+            1. 시작 시간 &amp; 약물 자동 기입
+          </h2>
+          <span id="panel-wt-badge" class="text-xs font-bold px-2 py-0.5 rounded bg-[#EFE3D4] text-[#6B4423]">체중 미입력</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="ctrl-start-time" class="block text-xs font-bold text-[#7D6859] mb-1">현재 장 시작 시간</label>
+            <input id="ctrl-start-time" type="time" value="16:05"
+              class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-3 py-2 text-sm font-extrabold text-[#2C211B] focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+          <div>
+            <label for="ctrl-weight" class="block text-xs font-bold text-[#7D6859] mb-1">체중 (kg · 최대 100)</label>
+            <input id="ctrl-weight" type="number" step="0.1" min="0.1" max="100" value="6.1" placeholder="예: 6.1"
+              class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-3 py-2 text-sm font-extrabold text-[#2C211B] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div>
+            <div class="text-[11px] font-bold text-[#7D6859] mb-1">전처치 약물 (클릭: 추가 / 다시 클릭: 삭제)</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-quick-drug="cefazolin" class="quick-drug-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer">Cefazolin</button>
+              <button type="button" data-quick-drug="amc" class="quick-drug-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer">AMC</button>
+              <button type="button" data-quick-drug="maropitant" class="quick-drug-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer">Maropitant</button>
+              <button type="button" data-quick-drug="atropine" class="quick-drug-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer">Atropine</button>
+              <button type="button" data-quick-drug="butorphanol" class="quick-drug-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer">Butorphanol</button>
+              <button type="button" data-quick-drug="midazolam" class="quick-drug-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer">Midazolam</button>
+            </div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold text-[#7D6859] mb-1">유도 약물 (Induction Agent · 다시 클릭 시 삭제)</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-quick-drug="propofol" class="quick-drug-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer">Propofol</button>
+              <button type="button" data-quick-drug="ketamine" class="quick-drug-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer">Ketamine</button>
+              <button type="button" data-quick-drug="xylazine" class="quick-drug-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer">Xylazine</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2 -->
+      <div class="bg-[#FFFDF9] rounded-xl border border-[#E6DCCE] shadow-xs p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-[#5C3A21] flex items-center gap-1.5">
+            <span class="w-1.5 h-4 rounded-full bg-[#B4533C]"></span>
+            2. 5분 간격 바이탈 자동 플로팅
+          </h2>
+          <span id="slot-clock-label" class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-[#7C5233] text-[#FFFDF9] tabular-nums">16:05 (+0분)</span>
+        </div>
+
+        <div id="carry-banner" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-[#F5EFE6] text-[#6B4423] border border-[#E6DCCE]">
+          직전 5분 데이터가 유지됩니다. 그래프의 기호를 위아래로 드래그해서도 수치를 바꿀 수 있습니다.
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btn-slot-prev" type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-[#F5EFE6] border border-[#DECBB7] text-[#4F3D31] hover:bg-[#E8D9C8] cursor-pointer">-5분</button>
+          <select id="ctrl-slot" class="flex-1 rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-2.5 py-2 text-sm font-bold text-[#2C211B] tabular-nums"></select>
+          <button id="btn-slot-next" type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-[#F5EFE6] border border-[#DECBB7] text-[#4F3D31] hover:bg-[#E8D9C8] cursor-pointer">+5분</button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <div>
+            <label for="v-inh" class="block text-[11px] font-bold text-[#7D6859] mb-0.5">흡입(%)</label>
+            <input id="v-inh" type="number" step="0.25" min="0" max="3.5" placeholder="2.0" class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-2 py-2 text-base font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+          <div>
+            <label for="v-pulse" class="block text-[11px] font-bold text-[#7D6859] mb-0.5">● Pulse</label>
+            <input id="v-pulse" type="number" step="1" min="10" max="300" placeholder="120" class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-2 py-2 text-base font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+          <div>
+            <label for="v-resp" class="block text-[11px] font-bold text-[#7D6859] mb-0.5">○ Resp</label>
+            <input id="v-resp" type="number" step="1" min="5" max="100" placeholder="16" class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-2 py-2 text-base font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+          <div>
+            <label for="v-etco2" class="block text-[11px] font-bold text-[#7D6859] mb-0.5">⨉ EtCO₂</label>
+            <input id="v-etco2" type="number" step="1" min="10" max="90" placeholder="40" class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-2 py-2 text-base font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="v-sys" class="block text-xs font-bold text-[#7D6859] mb-0.5">∨ Systolic</label>
+            <input id="v-sys" type="number" step="1" min="10" max="220" placeholder="105" class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-2.5 py-2 text-base font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+          <div>
+            <label for="v-mean" class="block text-xs font-bold text-[#7D6859] mb-0.5">― Mean (MAP)</label>
+            <input id="v-mean" type="number" step="1" min="10" max="200" placeholder="72" class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-2.5 py-2 text-base font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+          <div>
+            <label for="v-dia" class="block text-xs font-bold text-[#7D6859] mb-0.5">∧ Diastolic</label>
+            <input id="v-dia" type="number" step="1" min="10" max="180" placeholder="58" class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-2.5 py-2 text-base font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-5 gap-1.5">
+          <div>
+            <label for="v-fluid" class="block text-[11px] font-bold text-[#7D6859] mb-0.5">Fluids</label>
+            <input id="v-fluid" type="text" placeholder="60" class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-1.5 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+          <div>
+            <label for="v-temp" class="block text-[11px] font-bold text-[#7D6859] mb-0.5">Temp</label>
+            <input id="v-temp" type="text" placeholder="38.1" class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-1.5 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+          <div>
+            <label for="v-crt" class="block text-[11px] font-bold text-[#7D6859] mb-0.5">C.R.T.</label>
+            <input id="v-crt" type="text" placeholder="<2" class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-1.5 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+          <div>
+            <label for="v-spo2" class="block text-[11px] font-bold text-[#7D6859] mb-0.5">SpO₂</label>
+            <input id="v-spo2" type="text" placeholder="99" class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-1.5 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+          <div>
+            <label for="v-o2" class="block text-[11px] font-bold text-[#7D6859] mb-0.5">O₂ L/m</label>
+            <input id="v-o2" type="text" placeholder="1.0" class="w-full rounded-lg bg-[#FAF6F0] border border-[#D8C9B6] px-1.5 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-3 text-xs font-bold text-[#4F3D31]">
+            <label class="inline-flex items-center gap-1 cursor-pointer">
+              <input id="v-surg-start" type="checkbox" class="w-4 h-4 accent-[#7C5233]" /> ⊙ Start
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer">
+              <input id="v-surg-end" type="checkbox" class="w-4 h-4 accent-[#7C5233]" /> ⊗ End
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-del-slot" type="button" class="px-3 py-2 rounded-lg text-xs font-bold text-[#963C2E] bg-[#FAF0EB] hover:bg-[#F2DDD4] border border-[#E5C5B8] cursor-pointer">
+              칸 삭제
+            </button>
+            <button id="btn-plot-slot" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-[#7C5233] hover:bg-[#664228] text-[#FFFDF9] cursor-pointer">
+              차트에 기록 (+5분)
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT: ACTIVE EDITABLE A4 ANESTHESIA RECORD -->
+    <div class="w-full overflow-x-auto flex justify-center">
+      <div id="a4-sheet" class="a4-sheet shrink-0">
+        <!-- Page indicator badge (top-right, subtle) -->
+        <div id="sheet-page-indicator" class="absolute top-2 right-3 text-[9px] font-bold text-[#555] tabular-nums">Page 1 / 1</div>
+
+        <!-- 1. TOP HEADER BLOCK -->
+        <div class="grid grid-cols-12 double-bottom pb-1 mb-1">
+          <div class="col-span-5 flex flex-col items-center justify-center border-r border-[#444] pr-2">
+            <div style="font-family: Georgia, serif; font-size: 25px; font-weight: 700; line-height: 1.12; text-align: center;">
+              Anesthesia<br />Record
+            </div>
+          </div>
+
+          <div class="col-span-7 pl-2.5 text-[9.5px]">
+            <div class="flex items-center gap-1 mb-0.5">
+              <span class="font-bold w-[76px] shrink-0">Chart Number</span>
+              <input id="f-chart-no" type="text" class="chart-input border-b border-[#555]" placeholder="차트번호" />
+            </div>
+            <div class="flex items-center gap-1 mb-0.5">
+              <span class="font-bold w-[76px] shrink-0">Species</span>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <label class="chk-label"><input id="sp-canine" type="checkbox" checked /> Canine</label>
+                <label class="chk-label"><input id="sp-feline" type="checkbox" /> Feline</label>
+                <label class="chk-label"><input id="sp-etc" type="checkbox" /> Etc (<input id="f-sp-etc" type="text" class="chart-input !w-14 inline border-b border-[#888]" />)</label>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 mb-0.5">
+              <span class="font-bold w-[76px] shrink-0">Sex</span>
+              <div class="flex items-center gap-3">
+                <label class="chk-label"><input type="checkbox" id="sex-m" /> M</label>
+                <label class="chk-label"><input type="checkbox" id="sex-f" /> F</label>
+                <label class="chk-label"><input type="checkbox" id="sex-cm" /> CM</label>
+                <label class="chk-label"><input type="checkbox" id="sex-fs" /> FS</label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-12 gap-1.5 items-stretch">
+              <div class="col-span-7 space-y-0.5">
+                <div class="flex items-center gap-1">
+                  <span class="font-bold w-[76px] shrink-0">Breed</span>
+                  <input id="f-breed" type="text" class="chart-input border-b border-[#555]" />
+                </div>
+                <div class="flex items-center gap-1">
+                  <span class="font-bold w-[76px] shrink-0">Name</span>
+                  <input id="f-name" type="text" class="chart-input border-b border-[#555]" />
+                </div>
+                <div class="flex items-center gap-1">
+                  <span class="font-bold w-[76px] shrink-0">Birth day (years)</span>
+                  <input id="f-age" type="text" class="chart-input border-b border-[#555]" />
+                </div>
+              </div>
+
+              <div class="col-span-5 grid grid-cols-2 border-[1.5px] border-[#111] text-[9px]">
+                <div class="border-r border-[#111] flex flex-col">
+                  <div class="font-bold italic text-center bg-[#F4F4F4] border-b border-[#555] py-0.5">Subscription</div>
+                  <div class="flex-1 flex items-center justify-center py-0.5">
+                    <label class="chk-label"><input type="checkbox" id="chk-sub" /> Yes</label>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <div class="font-bold italic text-center bg-[#F4F4F4] border-b border-[#555] py-0.5">C P R</div>
+                  <div class="flex-1 flex flex-col items-center justify-center gap-0.5 py-0.5">
+                    <label class="chk-label"><input type="checkbox" id="chk-cpr-yes" /> Yes</label>
+                    <label class="chk-label"><input type="checkbox" id="chk-cpr-dnr" /> DNR</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. PRE-OP & PRE-ANESTHETIC INFO -->
+        <div class="border border-[#333] text-[9px] mb-1">
+          <div class="grid grid-cols-12 border-b border-[#333]">
+            <div class="col-span-1 border-r border-[#333]">
+              <div class="bg-[#F4F4F4] font-bold px-1 py-0.5 text-[8px] border-b border-[#777]">Date</div>
+              <input id="f-date" type="text" class="chart-input py-0.5" placeholder="YY-MM-DD" />
+            </div>
+            <div class="col-span-3 border-r border-[#333]">
+              <div class="bg-[#F4F4F4] font-bold px-1 py-0.5 text-[8px] border-b border-[#777]">Pre-operative Diagnosis</div>
+              <input id="f-pre-dx" type="text" class="chart-input py-0.5" />
+            </div>
+            <div class="col-span-2 border-r border-[#333]">
+              <div class="bg-[#F4F4F4] font-bold px-1 py-0.5 text-[8px] border-b border-[#777]">Proposed Operation</div>
+              <input id="f-prop-op" type="text" class="chart-input py-0.5" />
+            </div>
+            <div class="col-span-2 border-r border-[#333]">
+              <div class="bg-[#F4F4F4] font-bold px-1 py-0.5 text-[8px] border-b border-[#777]">Surgeon / Assistant</div>
+              <input id="f-surgeon" type="text" class="chart-input py-0.5" />
+            </div>
+            <div class="col-span-2 border-r border-[#333]">
+              <div class="bg-[#F4F4F4] font-bold px-1 py-0.5 text-[8px] border-b border-[#777]">Anesthetist</div>
+              <input id="f-anesthetist" type="text" class="chart-input py-0.5" />
+            </div>
+            <div class="col-span-2">
+              <div class="bg-[#F4F4F4] font-bold px-1 py-0.5 text-[8px] border-b border-[#777]">Time Requested</div>
+              <div class="flex items-center justify-around py-0.5">
+                <label class="chk-label"><input type="checkbox" id="chk-am" /> A.M</label>
+                <label class="chk-label"><input type="checkbox" id="chk-pm" /> P.M.</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12 border-b border-[#333]">
+            <div class="col-span-1 bg-[#F4F4F4] font-bold text-[8px] flex items-center justify-center text-center leading-tight border-r border-[#333] p-0.5">
+              Pre-anesth<br />Values
+            </div>
+            <div class="col-span-8 grid grid-cols-9 border-r border-[#333]">
+              <div class="border-r border-[#555]"><div class="bg-[#F4F4F4] text-[7.5px] font-bold text-center border-b border-[#777]">Wt (kg)</div><input id="f-wt" type="text" class="chart-input text-center py-0.5" /></div>
+              <div class="border-r border-[#555]"><div class="bg-[#F4F4F4] text-[7.5px] font-bold text-center border-b border-[#777]">Temp</div><input id="f-temp" type="text" class="chart-input text-center py-0.5" /></div>
+              <div class="border-r border-[#555]"><div class="bg-[#F4F4F4] text-[7.5px] font-bold text-center border-b border-[#777]">H.R.</div><input id="f-hr" type="text" class="chart-input text-center py-0.5" /></div>
+              <div class="border-r border-[#555]"><div class="bg-[#F4F4F4] text-[7.5px] font-bold text-center border-b border-[#777]">R.R.</div><input id="f-rr" type="text" class="chart-input text-center py-0.5" /></div>
+              <div class="border-r border-[#555]"><div class="bg-[#F4F4F4] text-[7.5px] font-bold text-center border-b border-[#777]">C.R.T.</div><input id="f-crt" type="text" class="chart-input text-center py-0.5" /></div>
+              <div class="border-r border-[#555]"><div class="bg-[#F4F4F4] text-[7.5px] font-bold text-center border-b border-[#777]">Hb</div><input id="f-hb" type="text" class="chart-input text-center py-0.5" /></div>
+              <div class="border-r border-[#555]"><div class="bg-[#F4F4F4] text-[7.5px] font-bold text-center border-b border-[#777]">P.C.V.</div><input id="f-pcv" type="text" class="chart-input text-center py-0.5" /></div>
+              <div class="border-r border-[#555]"><div class="bg-[#F4F4F4] text-[7.5px] font-bold text-center border-b border-[#777]">T.P.</div><input id="f-tp" type="text" class="chart-input text-center py-0.5" /></div>
+              <div><div class="bg-[#F4F4F4] text-[7.5px] font-bold text-center border-b border-[#777]">B.U.N.</div><input id="f-bun" type="text" class="chart-input text-center py-0.5" /></div>
+            </div>
+            <div class="col-span-3 flex items-center justify-center gap-1 px-1">
+              <span class="font-bold text-[8px] mr-0.5">ASA Status:</span>
+              <button type="button" data-asa="1" class="asa-btn">1</button>
+              <button type="button" data-asa="2" class="asa-btn">2</button>
+              <button type="button" data-asa="3" class="asa-btn">3</button>
+              <button type="button" data-asa="4" class="asa-btn">4</button>
+              <button type="button" data-asa="5" class="asa-btn">5</button>
+              <button type="button" data-asa="E" class="asa-btn">E</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12">
+            <div class="col-span-6 border-r border-[#333]">
+              <div class="grid grid-cols-12 bg-[#F4F4F4] font-bold text-[8px] border-b border-[#555]">
+                <div class="col-span-5 px-1 py-0.5 border-r border-[#999]">Pre-anesth Med.</div>
+                <div class="col-span-3 px-1 py-0.5 text-center border-r border-[#999]">Dose (mg / mL)</div>
+                <div class="col-span-2 px-1 py-0.5 text-center border-r border-[#999]">Route</div>
+                <div class="col-span-2 px-1 py-0.5 text-center">Time</div>
+              </div>
+              <div id="premed-rows" class="divide-y divide-[#CCC]"></div>
+            </div>
+
+            <div class="col-span-6 flex flex-col justify-between">
+              <div>
+                <div class="grid grid-cols-12 bg-[#F4F4F4] font-bold text-[8px] border-b border-[#555]">
+                  <div class="col-span-5 px-1 py-0.5 border-r border-[#999]">Induction Agent</div>
+                  <div class="col-span-3 px-1 py-0.5 text-center border-r border-[#999]">Dose (mg / mL)</div>
+                  <div class="col-span-2 px-1 py-0.5 text-center border-r border-[#999]">Route</div>
+                  <div class="col-span-2 px-1 py-0.5 text-center">Time</div>
+                </div>
+                <div id="induction-rows" class="divide-y divide-[#CCC] border-b border-[#555]"></div>
+              </div>
+              <div class="px-1.5 py-0.5 border-b border-[#555] flex items-center gap-1.5 text-[8.5px]">
+                <span class="font-bold">Technique :</span>
+                <label class="chk-label"><input type="checkbox" id="tech-mask" /> Mask</label>
+                <label class="chk-label"><input type="checkbox" id="tech-tube" /> Tube (Murphy / Armored)</label>
+                <input id="f-tube-size" type="text" class="chart-input !w-10 border-b border-[#666] text-center" placeholder="ID" />
+                <span>mm</span>
+              </div>
+              <div class="px-1.5 py-0.5 flex items-center gap-2 text-[8.5px]">
+                <span class="font-bold">Body Position :</span>
+                <label class="chk-label"><input type="checkbox" id="pos-lat" /> Lateral</label>
+                <label class="chk-label">(<input type="checkbox" id="pos-r" />R</label>
+                <label class="chk-label"><input type="checkbox" id="pos-l" />L)</label>
+                <label class="chk-label"><input type="checkbox" id="pos-st" /> Sternal</label>
+                <label class="chk-label"><input type="checkbox" id="pos-do" /> Dorsal</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. MAIN MONITORING TIME-SERIES GRID -->
+        <div class="border-[1.5px] border-[#111] mb-1">
+          <div class="grid" style="grid-template-columns: 112px 1fr 126px;">
+            <div class="border-r-[1.5px] border-[#111] text-[8.5px] font-bold">
+              <div class="h-[26px] px-1 flex items-center border-b-[1.5px] border-[#111]">TIME (00:00–24:00)</div>
+              <div class="h-[16px] px-1 flex items-center bg-[#F4F4F4] border-b border-[#666]">Fluids</div>
+              <div class="h-[16px] px-1 flex items-center bg-[#F4F4F4] border-b border-[#666]">Temperature</div>
+              <div class="h-[16px] px-1 flex items-center bg-[#F4F4F4] border-b border-[#666]">C.R.T.</div>
+              <div class="h-[16px] px-1 flex items-center bg-[#F4F4F4] border-b border-[#666]">SpO₂ (%)</div>
+              <div class="h-[16px] px-1 flex items-center bg-[#F4F4F4] border-b-[1.5px] border-[#111]">O₂ (L/Min)</div>
+            </div>
+
+            <div id="top-monitor-grid" class="border-r-[1.5px] border-[#111]"></div>
+
+            <div class="flex flex-col text-[8px]">
+              <div class="h-[26px] bg-[#EAEAEA] font-bold text-[8.5px] flex items-center justify-center border-b-[1.5px] border-[#111]">TOTALS</div>
+              <div class="h-[48px] flex flex-col border-b border-[#555]">
+                <div class="h-[16px] flex items-center px-1 border-b border-[#DDD]">
+                  <span class="font-bold text-[7.5px] mr-1 shrink-0">Fluids :</span>
+                  <input id="f-total-fluid-1" type="text" class="chart-input !text-[8px]" />
+                </div>
+                <div class="h-[16px] flex items-center px-1 border-b border-[#DDD]">
+                  <input id="f-total-fluid-2" type="text" class="chart-input !text-[8px]" />
+                </div>
+                <div class="h-[16px] flex items-center px-1">
+                  <input id="f-total-fluid-3" type="text" class="chart-input !text-[8px]" />
+                </div>
+              </div>
+              <div class="h-[32px] flex flex-col border-b-[1.5px] border-[#111]">
+                <div class="h-[16px] flex items-center px-1 border-b border-[#DDD]">
+                  <span class="font-bold text-[7.5px] mr-1 shrink-0">Meds :</span>
+                  <input id="f-total-med-1" type="text" class="chart-input !text-[8px]" />
+                </div>
+                <div class="h-[16px] flex items-center px-1">
+                  <input id="f-total-med-2" type="text" class="chart-input !text-[8px]" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-columns: 112px 1fr 126px;">
+            <div class="border-r-[1.5px] border-[#111] flex flex-col">
+              <div class="grid grid-cols-12 h-[84px] border-b-[1.5px] border-[#111] text-[8.5px]">
+                <div class="col-span-8 px-1.5 py-1 flex flex-col gap-1.5">
+                  <div class="font-bold text-[8px]">Inhalant (%)</div>
+                  <label class="chk-label"><input type="checkbox" id="inh-iso" checked /> ISO</label>
+                  <label class="chk-label"><input type="checkbox" id="inh-sevo" /> SEVO</label>
+                </div>
+                <div class="col-span-4 pr-1 flex flex-col justify-between text-right font-bold text-[8px] py-[1px] tabular-nums">
+                  <span>3.0</span>
+                  <span>2.5</span>
+                  <span>2.0</span>
+                  <span>1.5</span>
+                  <span>1.0</span>
+                  <span>0.5</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-12 text-[8.5px]" style="height: 372px;">
+                <div class="col-span-8 px-1.5 py-2 flex flex-col justify-between">
+                  <div class="space-y-1.5">
+                    <div class="font-bold text-[9.5px]">Symbols</div>
+                    <div>● &nbsp;Pulse</div>
+                    <div>○ &nbsp;Resp</div>
+                    <div>⨉ &nbsp;EtCO₂</div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="font-bold text-[8.5px]">Blood Pressure</div>
+                    <div>∨ &nbsp;Systolic</div>
+                    <div>∧ &nbsp;Diastolic</div>
+                    <div>― &nbsp;Mean</div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="font-bold text-[8.5px]">Surgery</div>
+                    <div>⊙ &nbsp;Start</div>
+                    <div>⊗ &nbsp;End</div>
+                  </div>
+                </div>
+                <div id="vitals-y-axis" class="col-span-4 pr-1 relative font-bold text-[8px] text-right tabular-nums"></div>
+              </div>
+            </div>
+
+            <div class="relative border-r-[1.5px] border-[#111] bg-white select-none" style="height: 456px;">
+              <svg id="graph-svg" viewBox="0 0 504 456" preserveAspectRatio="none" class="w-full h-full block"></svg>
+            </div>
+
+            <div class="flex flex-col">
+              <div class="h-[20px] bg-[#EAEAEA] font-bold text-[8.5px] flex items-center justify-center border-b border-[#555]">REMARKS</div>
+              <textarea id="f-remarks" class="chart-textarea flex-1" placeholder="특이사항, 추가 투약, 혈압 변화 등 기록..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. BOTTOM RECOVERY & SIGNATURE BLOCK -->
+        <div class="border border-[#333] text-[9px]">
+          <div class="flex items-center gap-1 px-1.5 py-0.5 border-b border-[#888]">
+            <span class="font-bold shrink-0">Remark Numbers :</span>
+            <input id="f-remark-nums" type="text" class="chart-input" />
+          </div>
+          <div class="flex items-center gap-2 px-1.5 py-0.5 border-b border-[#333] flex-wrap">
+            <span class="font-bold">Recovery</span>
+            <span>T:<input id="f-rec-t" type="text" class="chart-input !w-10 inline border-b border-[#555] text-center" /></span>
+            <span>P:<input id="f-rec-p" type="text" class="chart-input !w-10 inline border-b border-[#555] text-center" /></span>
+            <span>R:<input id="f-rec-r" type="text" class="chart-input !w-10 inline border-b border-[#555] text-center" /></span>
+            <span class="ml-1">Extubation Time:<input id="f-extub" type="text" class="chart-input !w-12 inline border-b border-[#555] text-center" /></span>
+            <span class="ml-1">Sternal Recumbency:<input id="f-sternal" type="text" class="chart-input !w-12 inline border-b border-[#555] text-center" /></span>
+            <span class="ml-1">Standing:<input id="f-standing" type="text" class="chart-input !w-12 inline border-b border-[#555] text-center" /></span>
+          </div>
+          <div class="grid grid-cols-2 border-b border-[#333]">
+            <div class="flex items-center gap-1 px-1.5 py-0.5 border-r border-[#333]">
+              <span class="font-bold shrink-0">Post-operative Diagnosis :</span>
+              <input id="f-post-dx" type="text" class="chart-input" />
+            </div>
+            <div class="flex items-center gap-1 px-1.5 py-0.5">
+              <span class="font-bold shrink-0">Operation :</span>
+              <input id="f-final-op" type="text" class="chart-input" />
+            </div>
+          </div>
+          <div class="grid grid-cols-12">
+            <div class="col-span-3 bg-[#F4F4F4] font-bold px-1.5 py-1 border-r border-[#333] flex items-center">Faculty / Staff Signature :</div>
+            <div class="col-span-5 flex items-center gap-1 px-1.5 py-1 border-r border-[#333]">
+              <span class="shrink-0">Surgeon / Clinician :</span>
+              <input id="f-sig-surg" type="text" class="chart-input border-b border-[#666]" />
+            </div>
+            <div class="col-span-4 flex items-center gap-1 px-1.5 py-1">
+              <span class="shrink-0">Anesthetist :</span>
+              <input id="f-sig-anes" type="text" class="chart-input border-b border-[#666]" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MULTI-PAGE PRINT CONTAINER (Populated right before window.print() so ALL pages print 1-per-A4) -->
+  <div id="print-all-pages"></div>
+
+  <!-- UNIFIED SAVE MODAL (Preset Save/Load + Multi-Sheet Excel Save) -->
+  <div id="save-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg rounded-2xl bg-[#FFFDF9] border border-[#E6DCCE] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#EFE7DC] bg-[#F7F1E8]">
+        <h3 class="text-sm font-extrabold text-[#2C211B]">마취 차트 저장 (프리셋 / 엑셀)</h3>
+        <button id="btn-close-save" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-[#7D6859] hover:bg-[#EFE7DC] cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <div class="rounded-xl bg-[#F1F5EF] border border-[#C8D8C4] p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-[#284226]">엑셀 파일(.xlsx)로 저장</div>
+            <div id="excel-page-desc" class="text-[11px] text-[#4E6E4B] mt-0.5">작성된 모든 장을 각 시트(Page 1, 2...)로 나누어 저장합니다.</div>
+          </div>
+          <button id="btn-export-xlsx" type="button" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-[#3D5E3A] hover:bg-[#2F4A2D] text-[#FFFDF9] shrink-0 cursor-pointer">
+            엑셀 저장
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-[#FAF6F0] border border-[#E6DCCE] p-3.5 space-y-3">
+          <div>
+            <div class="text-xs font-extrabold text-[#5C3A21]">프리셋으로 저장 / 불러오기 (전체 장 포함)</div>
+            <div class="text-[11px] text-[#7D6859] mt-0.5">자주 쓰는 프로토콜이나 다중 페이지 차트를 통째로 보관·불러옵니다.</div>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="preset-name-input" type="text" placeholder="프리셋 이름 (예: 보리 OHE / 개 표준 중성화)"
+              class="flex-1 rounded-lg bg-[#FFFDF9] border border-[#D8C9B6] px-3 py-2 text-xs font-bold text-[#2C211B] focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
+            <button id="btn-save-preset" type="button" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-[#7C5233] hover:bg-[#664228] text-[#FFFDF9] cursor-pointer whitespace-nowrap">
+              프리셋 저장
+            </button>
+          </div>
+
+          <div id="preset-list" class="max-h-44 overflow-y-auto space-y-1.5"></div>
+
+          <div class="pt-2 border-t border-[#E6DCCE] flex items-center justify-between gap-2">
+            <span class="text-[10.5px] text-[#7D6859]">다른 PC 공유용 JSON 백업</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-export-json" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#EFE3D4] hover:bg-[#E4D1BC] text-[#5C3A21] border border-[#DECBB7] cursor-pointer">
+                JSON 내보내기
+              </button>
+              <label class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#FFFDF9] hover:bg-[#EFE7DC] text-[#4F3D31] border border-[#D8C9B6] cursor-pointer">
+                JSON 불러오기
+                <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA Install Guide Modal -->
+  <div id="install-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md rounded-2xl bg-[#FFFDF9] border border-[#E6DCCE] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#EFE7DC] bg-[#F7F1E8]">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-md bg-[#7C5233] text-[#FFFDF9] flex items-center justify-center">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+          </span>
+          <h3 class="text-sm font-extrabold text-[#2C211B]">홈 화면에 앱으로 설치</h3>
+        </div>
+        <button id="btn-close-install" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-[#7D6859] hover:bg-[#EFE7DC] cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="native-install-box" class="hidden rounded-xl bg-[#F3EAE0] border border-[#DECBB7] p-3 text-center space-y-2">
+          <p class="text-xs font-semibold text-[#5C3A21]">이 기기에서는 버튼 한 번으로 바로 설치할 수 있습니다.</p>
+          <button id="btn-native-install" type="button" class="w-full py-2 rounded-lg text-xs font-extrabold bg-[#7C5233] hover:bg-[#664228] text-[#FFFDF9] transition cursor-pointer">
+            지금 홈 화면에 앱 설치하기
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#EFE7DC]">
+          <button id="tab-ios" type="button" class="py-1.5 rounded-md text-xs font-bold transition cursor-pointer bg-[#FFFDF9] text-[#6B4423] shadow-xs">iPhone / iPad (Safari)</button>
+          <button id="tab-android" type="button" class="py-1.5 rounded-md text-xs font-bold transition cursor-pointer text-[#6B5647]">Android (Chrome/삼성)</button>
+        </div>
+
+        <div id="guide-ios" class="space-y-2 text-xs text-[#4F3D31]">
+          <div class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#F7F1E8]">
+            <span class="w-5 h-5 rounded-full bg-[#7C5233] text-[#FFFDF9] text-[11px] font-extrabold flex items-center justify-center shrink-0">1</span>
+            <p class="leading-relaxed"><strong>Safari</strong>에서 페이지를 연 뒤 하단(또는 상단)의 <strong>공유 버튼(□↑)</strong>을 누릅니다.</p>
+          </div>
+          <div class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#F7F1E8]">
+            <span class="w-5 h-5 rounded-full bg-[#7C5233] text-[#FFFDF9] text-[11px] font-extrabold flex items-center justify-center shrink-0">2</span>
+            <p class="leading-relaxed">아래로 내려 <strong>‘홈 화면에 추가’ → ‘추가’</strong>를 누르면 전체화면 앱으로 실행됩니다.</p>
+          </div>
+        </div>
+
+        <div id="guide-android" class="hidden space-y-2 text-xs text-[#4F3D31]">
+          <div class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#F7F1E8]">
+            <span class="w-5 h-5 rounded-full bg-[#7C5233] text-[#FFFDF9] text-[11px] font-extrabold flex items-center justify-center shrink-0">1</span>
+            <p class="leading-relaxed"><strong>Chrome(⋮)</strong> 또는 <strong>삼성 인터넷(≡)</strong> 메뉴를 엽니다.</p>
+          </div>
+          <div class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#F7F1E8]">
+            <span class="w-5 h-5 rounded-full bg-[#7C5233] text-[#FFFDF9] text-[11px] font-extrabold flex items-center justify-center shrink-0">2</span>
+            <p class="leading-relaxed"><strong>‘홈 화면에 추가’</strong> 또는 <strong>‘앱 설치’</strong>를 누르면 홈 화면에서 바로 실행됩니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_SLOTS = 36;
+    const INH_ROW = 14;
+    const INH_H = 6 * INH_ROW; // 84px
+    const VIT_ROW = 12;        // 31 rows x 12px = 372px
+    const TOTAL_H = INH_H + 31 * VIT_ROW; // 456px
+    const PRESET_STORAGE_KEY = 'vet_anesthesia_chart_presets_v3';
+
+    const DEMOGRAPHICS_INPUT_IDS = [
+      'f-chart-no', 'f-sp-etc', 'f-breed', 'f-name', 'f-age',
+      'f-date', 'f-pre-dx', 'f-prop-op', 'f-surgeon', 'f-anesthetist',
+      'f-wt', 'f-temp', 'f-hr', 'f-rr', 'f-crt', 'f-hb', 'f-pcv', 'f-tp', 'f-bun',
+      'f-tube-size'
+    ];
+    const DEMOGRAPHICS_CHECK_IDS = [
+      'sp-canine', 'sp-feline', 'sp-etc', 'sex-m', 'sex-f', 'sex-cm', 'sex-fs',
+      'chk-sub', 'chk-cpr-yes', 'chk-cpr-dnr', 'chk-am', 'chk-pm',
+      'tech-mask', 'tech-tube', 'pos-lat', 'pos-r', 'pos-l', 'pos-st', 'pos-do',
+      'inh-iso', 'inh-sevo'
+    ];
+
+    const QUICK_DRUGS = {
+      cefazolin:   { name: 'Cefazolin',   conc: 200, dose: 25,   route: 'IV', target: 'premed' },
+      amc:         { name: 'AMC',         conc: 200, dose: 15,   route: 'IV', target: 'premed' },
+      maropitant:  { name: 'Maropitant',  conc: 10,  dose: 1,    route: 'IV', target: 'premed' },
+      atropine:    { name: 'Atropine',    conc: 0.5, dose: 0.02, route: 'SC', target: 'premed' },
+      butorphanol: { name: 'Butorphanol', conc: 1,   dose: 0.2,  route: 'IV', target: 'premed' },
+      midazolam:   { name: 'Midazolam',   conc: 1,   dose: 0.2,  route: 'IV', target: 'premed' },
+      propofol:    { name: 'Propofol',    conc: 10,  dose: 5,    route: 'IV', target: 'induction' },
+      ketamine:    { name: 'Ketamine',    conc: 50,  dose: 3,    route: 'IV', target: 'induction' },
+      xylazine:    { name: 'Xylazine',    conc: 20,  dose: 0.5,  route: 'IV', target: 'induction' }
+    };
+
+    const METRIC_LABELS = {
+      inh: '흡입마취 (%)',
+      pulse: '● Pulse',
+      resp: '○ Resp',
+      etco2: '⨉ EtCO₂',
+      sys: '∨ Systolic',
+      mean: '― Mean',
+      dia: '∧ Diastolic'
+    };
+
+    const makeEmptySlot = () => ({
+      inh: null, pulse: null, resp: null, etco2: null,
+      sys: null, mean: null, dia: null,
+      surgStart: false, surgEnd: false
+    });
+
+    const makeEmptyBlock = () => ({
+      fluid: '', temp: '', crt: '', spo2: '', o2: ''
+    });
+
+    function makeBlankPage(startTime = '16:05') {
+      return {
+        startTime,
+        asa: null,
+        inputs: {},
+        checks: { 'sp-canine': true, 'inh-iso': true },
+        slots: Array.from({ length: TOTAL_SLOTS }, makeEmptySlot),
+        blocks: Array.from({ length: 12 }, makeEmptyBlock)
+      };
+    }
+
+    const appState = {
+      pages: [makeBlankPage('16:05')],
+      currentPageIdx: 0,
+      selectedSlot: 0
+    };
+
+    let dragState = null;
+
+    function curPage() {
+      return appState.pages[appState.currentPageIdx];
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2200);
+    }
+
+    function slotHasAnyData(s) {
+      return Number.isFinite(s.inh) || Number.isFinite(s.pulse) || Number.isFinite(s.resp) ||
+             Number.isFinite(s.etco2) || Number.isFinite(s.sys) || Number.isFinite(s.mean) ||
+             Number.isFinite(s.dia) || s.surgStart || s.surgEnd;
+    }
+
+    function blockHasAnyData(b) {
+      return !!(b.fluid || b.temp || b.crt || b.spo2 || b.o2);
+    }
+
+    function parseStartMinutes(hhmm) {
+      const [h, m] = (hhmm || '16:00').split(':').map(Number);
+      return (Number.isFinite(h) ? h : 16) * 60 + (Number.isFinite(m) ? m : 0);
+    }
+
+    function formatClock(totalMin, shortMinOnly = false) {
+      const m = ((totalMin % 1440) + 1440) % 1440;
+      const hh = String(Math.floor(m / 60)).padStart(2, '0');
+      const mm = String(m % 60).padStart(2, '0');
+      return shortMinOnly ? mm : `${hh}:${mm}`;
+    }
+
+    // Save current DOM form inputs into appState.pages[currentPageIdx]
+    function syncDomToCurrentPage() {
+      const p = curPage();
+      const inputs = {};
+      const checks = {};
+      document.querySelectorAll('#a4-sheet input[id], #a4-sheet textarea[id]').forEach(el => {
+        if (el.type === 'checkbox') checks[el.id] = el.checked;
+        else inputs[el.id] = el.value;
+      });
+      p.inputs = inputs;
+      p.checks = checks;
+    }
+
+    // Load appState.pages[currentPageIdx] into the live editable DOM
+    function loadCurrentPageToDom() {
+      const p = curPage();
+      document.getElementById('ctrl-start-time').value = p.startTime || '16:05';
+      document.querySelectorAll('#a4-sheet input[id], #a4-sheet textarea[id]').forEach(el => {
+        if (el.type === 'checkbox') {
+          el.checked = !!(p.checks && p.checks[el.id]);
+        } else {
+          el.value = (p.inputs && p.inputs[el.id] !== undefined) ? p.inputs[el.id] : '';
+        }
+      });
+      document.querySelectorAll('.asa-btn').forEach(b => b.classList.toggle('active', b.dataset.asa === p.asa));
+      syncWeight(document.getElementById('f-wt').value, false);
+      document.getElementById('sheet-page-indicator').textContent = `Page ${appState.currentPageIdx + 1} / ${appState.pages.length}`;
+      updateDrugButtonStates();
+      renderPageTabs();
+      renderAll();
+    }
+
+    function switchToPage(idx) {
+      if (idx < 0 || idx >= appState.pages.length) return;
+      syncDomToCurrentPage();
+      appState.currentPageIdx = idx;
+      appState.selectedSlot = 0;
+      loadCurrentPageToDom();
+    }
+
+    function addNextPage() {
+      syncDomToCurrentPage();
+      const prev = appState.pages[appState.pages.length - 1];
+      const nextStartMin = parseStartMinutes(prev.startTime) + 180; // +3 hours automatically!
+      const nextPage = makeBlankPage(formatClock(nextStartMin));
+
+      // Carry forward patient demographics & anesthesia setup automatically
+      nextPage.asa = prev.asa;
+      DEMOGRAPHICS_INPUT_IDS.forEach(id => {
+        if (prev.inputs && prev.inputs[id] !== undefined) nextPage.inputs[id] = prev.inputs[id];
+      });
+      DEMOGRAPHICS_CHECK_IDS.forEach(id => {
+        if (prev.checks && prev.checks[id] !== undefined) nextPage.checks[id] = prev.checks[id];
+      });
+
+      appState.pages.push(nextPage);
+      appState.currentPageIdx = appState.pages.length - 1;
+      appState.selectedSlot = 0;
+      loadCurrentPageToDom();
+      showToast(`${appState.pages.length}장 (${nextPage.startTime}~)이 추가되었습니다. 환자 정보가 자동 연동됩니다.`);
+    }
+
+    function deleteCurrentPage() {
+      if (appState.pages.length <= 1) return;
+      const removedNum = appState.currentPageIdx + 1;
+      appState.pages.splice(appState.currentPageIdx, 1);
+      appState.currentPageIdx = Math.max(0, appState.currentPageIdx - 1);
+      appState.selectedSlot = 0;
+      loadCurrentPageToDom();
+      showToast(`${removedNum}장이 삭제되었습니다.`);
+    }
+
+    function renderPageTabs() {
+      const wrap = document.getElementById('page-tabs-wrap');
+      wrap.innerHTML = appState.pages.map((p, idx) => {
+        const active = idx === appState.currentPageIdx;
+        const startStr = p.startTime || '00:00';
+        return `
+          <button type="button" data-page-idx="${idx}"
+            class="page-tab-btn px-3 py-1 rounded-lg text-xs font-extrabold transition cursor-pointer whitespace-nowrap tabular-nums ${
+              active
+                ? 'bg-[#7C5233] text-[#FFFDF9] shadow-xs'
+                : 'bg-[#FFFDF9] text-[#5C3A21] border border-[#DECBB7] hover:bg-[#EFE3D4]'
+            }">
+            ${idx + 1}장 (${startStr}~)
+          </button>
+        `;
+      }).join('');
+      document.getElementById('btn-del-page').disabled = appState.pages.length <= 1;
+    }
+
+    function buildMedRows() {
+      const makeRow = (prefix, idx) => `
+        <div class="grid grid-cols-12 h-[15px] items-center">
+          <div class="col-span-5 border-r border-[#DDD] h-full flex items-center"><input id="${prefix}-name-${idx}" type="text" class="med-name-input chart-input text-[9px]" /></div>
+          <div class="col-span-3 border-r border-[#DDD] h-full flex items-center"><input id="${prefix}-dose-${idx}" type="text" class="chart-input text-[8.5px] text-center" /></div>
+          <div class="col-span-2 border-r border-[#DDD] h-full flex items-center"><input id="${prefix}-route-${idx}" type="text" class="chart-input text-[8.5px] text-center" /></div>
+          <div class="col-span-2 h-full flex items-center"><input id="${prefix}-time-${idx}" type="text" class="chart-input text-[8.5px] text-center" /></div>
+        </div>
+      `;
+      document.getElementById('premed-rows').innerHTML = [0, 1, 2, 3, 4].map(i => makeRow('pre', i)).join('');
+      document.getElementById('induction-rows').innerHTML = [0, 1, 2].map(i => makeRow('ind', i)).join('');
+    }
+
+    function findDrugRowIndex(drugKey) {
+      const d = QUICK_DRUGS[drugKey];
+      const prefix = d.target === 'induction' ? 'ind' : 'pre';
+      const maxRows = d.target === 'induction' ? 3 : 5;
+      for (let i = 0; i < maxRows; i++) {
+        const val = (document.getElementById(`${prefix}-name-${i}`).value || '').trim().toLowerCase();
+        if (val === d.name.toLowerCase()) return i;
+      }
+      return -1;
+    }
+
+    function updateDrugButtonStates() {
+      document.querySelectorAll('.quick-drug-btn').forEach(btn => {
+        const key = btn.dataset.quickDrug;
+        const d = QUICK_DRUGS[key];
+        const isAdded = findDrugRowIndex(key) !== -1;
+        if (isAdded) {
+          btn.textContent = `✓ ${d.name}`;
+          btn.className = 'quick-drug-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition cursor-pointer bg-[#7C5233] text-[#FFFDF9] border-[#7C5233] shadow-xs';
+        } else {
+          btn.textContent = `+ ${d.name}`;
+          const baseCls = d.target === 'induction'
+            ? 'bg-[#EFE3D4] hover:bg-[#E3CEB8] text-[#5C3A21] border-[#D4B89A]'
+            : 'bg-[#F5EFE6] hover:bg-[#E8D9C8] text-[#4F3D31] border-[#DECBB7]';
+          btn.className = `quick-drug-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${baseCls}`;
+        }
+      });
+    }
+
+    function toggleQuickDrug(key) {
+      const d = QUICK_DRUGS[key];
+      const prefix = d.target === 'induction' ? 'ind' : 'pre';
+      const maxRows = d.target === 'induction' ? 3 : 5;
+
+      const existingIdx = findDrugRowIndex(key);
+      if (existingIdx !== -1) {
+        for (let i = existingIdx; i < maxRows - 1; i++) {
+          ['name', 'dose', 'route', 'time'].forEach(f => {
+            document.getElementById(`${prefix}-${f}-${i}`).value = document.getElementById(`${prefix}-${f}-${i + 1}`).value;
+          });
+        }
+        ['name', 'dose', 'route', 'time'].forEach(f => {
+          document.getElementById(`${prefix}-${f}-${maxRows - 1}`).value = '';
+        });
+        syncDomToCurrentPage();
+        updateDrugButtonStates();
+        showToast(`${d.name} 항목이 삭제되었습니다.`);
+        return;
+      }
+
+      const w = parseFloat(document.getElementById('ctrl-weight').value);
+      if (!Number.isFinite(w) || w <= 0) {
+        showToast('먼저 체중(kg)을 입력해 주세요.');
+        return;
+      }
+
+      let targetIdx = -1;
+      for (let i = 0; i < maxRows; i++) {
+        if (!document.getElementById(`${prefix}-name-${i}`).value.trim()) {
+          targetIdx = i;
+          break;
+        }
+      }
+      if (targetIdx === -1) {
+        showToast(d.target === 'induction' ? '유도제 칸(3칸)이 가득 찼습니다.' : '전처치 칸(5칸)이 가득 찼습니다.');
+        return;
+      }
+
+      const mg = w * d.dose;
+      const ml = mg / d.conc;
+      const mgStr = mg < 1 ? mg.toFixed(2) : mg.toFixed(1);
+      const mlStr = ml < 0.1 ? ml.toFixed(3) : ml.toFixed(2);
+
+      document.getElementById(`${prefix}-name-${targetIdx}`).value = d.name;
+      document.getElementById(`${prefix}-dose-${targetIdx}`).value = `${mgStr}mg (${mlStr}mL)`;
+      document.getElementById(`${prefix}-route-${targetIdx}`).value = d.route;
+      document.getElementById(`${prefix}-time-${targetIdx}`).value = curPage().startTime;
+      syncDomToCurrentPage();
+      updateDrugButtonStates();
+      showToast(`${d.name} (${mlStr} mL) 자동 기입 완료`);
+    }
+
+    function buildVitalsYAxisHtml() {
+      const ticks = [
+        { row: 1, val: 200 }, { row: 3, val: 180 }, { row: 5, val: 160 },
+        { row: 7, val: 140 }, { row: 9, val: 120 }, { row: 11, val: 100 },
+        { row: 13, val: 90 }, { row: 15, val: 80 },  { row: 17, val: 70 },
+        { row: 19, val: 60 }, { row: 21, val: 50 }, { row: 23, val: 40 },
+        { row: 25, val: 30 }, { row: 27, val: 20 }, { row: 29, val: 10 }
+      ];
+      return ticks.map(t => {
+        const y = t.row * VIT_ROW + VIT_ROW / 2;
+        return `<span style="position:absolute; right:4px; top:${y - 6}px; line-height:12px;">${t.val}</span>`;
+      }).join('');
+    }
+
+    const Y_200 = INH_H + 1.5 * VIT_ROW;
+    const Y_100 = INH_H + 11.5 * VIT_ROW;
+    const Y_10  = INH_H + 29.5 * VIT_ROW;
+
+    function vitalValToY(val) {
+      if (!Number.isFinite(val)) return null;
+      const clamped = Math.max(5, Math.min(215, val));
+      if (clamped >= 100) return Y_200 + ((200 - clamped) / 100) * (Y_100 - Y_200);
+      return Y_100 + ((100 - clamped) / 90) * (Y_10 - Y_100);
+    }
+
+    function yToVitalVal(y) {
+      const clampedY = Math.max(INH_H + 2, Math.min(TOTAL_H - 2, y));
+      const val = clampedY <= Y_100
+        ? 200 - ((clampedY - Y_200) / (Y_100 - Y_200)) * 100
+        : 100 - ((clampedY - Y_100) / (Y_10 - Y_100)) * 90;
+      return Math.round(Math.max(5, Math.min(220, val)));
+    }
+
+    function inhValToY(val) {
+      if (!Number.isFinite(val)) return null;
+      const clamped = Math.max(0.25, Math.min(3.25, val));
+      return (INH_ROW / 2) + ((3.0 - clamped) / 0.5) * INH_ROW;
+    }
+
+    function yToInhVal(y) {
+      const clampedY = Math.max(2, Math.min(INH_H - 2, y));
+      const raw = 3.0 - ((clampedY - INH_ROW / 2) / INH_ROW) * 0.5;
+      return Math.max(0.25, Math.min(3.25, Math.round(raw * 4) / 4));
+    }
+
+    function buildGraphSvgMarkup(pageObj, highlightSlotIdx = -1) {
+      const W = 504;
+      const colW = W / TOTAL_SLOTS;
+      const H = TOTAL_H;
+      let parts = [];
+
+      if (highlightSlotIdx >= 0) {
+        parts.push(`<rect class="no-print" x="${highlightSlotIdx * colW}" y="0" width="${colW}" height="${H}" fill="#EFE3D4" opacity="0.48" />`);
+      }
+
+      for (let r = 1; r <= 6; r++) {
+        const y = r * INH_ROW;
+        parts.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${r === 6 ? '#111111' : '#888888'}" stroke-width="${r === 6 ? 1.5 : 0.6}" />`);
+      }
+      for (let r = 1; r <= 31; r++) {
+        const y = INH_H + r * VIT_ROW;
+        const is100 = (r === 12);
+        parts.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${is100 ? '#222222' : '#888888'}" stroke-width="${is100 ? 1.1 : 0.6}" />`);
+      }
+      for (let c = 1; c < TOTAL_SLOTS; c++) {
+        const x = c * colW;
+        const isHr = c % 12 === 0;
+        const is15 = c % 3 === 0;
+        parts.push(`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="${isHr ? '#111111' : (is15 ? '#333333' : '#999999')}" stroke-width="${isHr ? 1.5 : (is15 ? 0.9 : 0.45)}" />`);
+      }
+
+      const inhPts = [];
+      const pulsePts = [];
+      pageObj.slots.forEach((s, i) => {
+        const cx = i * colW + colW / 2;
+        if (Number.isFinite(s.inh)) inhPts.push(`${cx.toFixed(1)},${inhValToY(s.inh).toFixed(1)}`);
+        if (Number.isFinite(s.pulse)) pulsePts.push(`${cx.toFixed(1)},${vitalValToY(s.pulse).toFixed(1)}`);
+      });
+      if (inhPts.length > 1) parts.push(`<polyline fill="none" stroke="#111111" stroke-width="1" stroke-dasharray="2,2" points="${inhPts.join(' ')}" />`);
+      if (pulsePts.length > 1) parts.push(`<polyline fill="none" stroke="#111111" stroke-width="0.9" points="${pulsePts.join(' ')}" />`);
+
+      const interactive = highlightSlotIdx >= 0;
+      pageObj.slots.forEach((s, i) => {
+        const cx = i * colW + colW / 2;
+        if (Number.isFinite(s.inh)) {
+          const y = inhValToY(s.inh);
+          parts.push(`<path d="M${cx - 3} ${y - 1} L${cx - 0.5} ${y + 2.5} L${cx + 4} ${y - 3.5}" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="inh" cx="${cx}" cy="${y}" r="6.5" fill="transparent" />`);
+        }
+        if (Number.isFinite(s.sys) && Number.isFinite(s.dia)) {
+          parts.push(`<line x1="${cx}" y1="${vitalValToY(s.sys)}" x2="${cx}" y2="${vitalValToY(s.dia)}" stroke="#444444" stroke-width="0.7" stroke-dasharray="1.5,1.5" pointer-events="none" />`);
+        }
+        if (Number.isFinite(s.pulse)) {
+          const y = vitalValToY(s.pulse);
+          parts.push(`<circle cx="${cx}" cy="${y}" r="2.6" fill="#111111" pointer-events="none" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="pulse" cx="${cx}" cy="${y}" r="6.5" fill="transparent" />`);
+        }
+        if (Number.isFinite(s.resp)) {
+          const y = vitalValToY(s.resp);
+          parts.push(`<circle cx="${cx}" cy="${y}" r="2.9" fill="#FFFFFF" stroke="#111111" stroke-width="1.3" pointer-events="none" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="resp" cx="${cx}" cy="${y}" r="6.5" fill="transparent" />`);
+        }
+        if (Number.isFinite(s.etco2)) {
+          const y = vitalValToY(s.etco2);
+          parts.push(`<path d="M${cx - 2.8} ${y - 2.8} L${cx + 2.8} ${y + 2.8} M${cx + 2.8} ${y - 2.8} L${cx - 2.8} ${y + 2.8}" fill="none" stroke="#111111" stroke-width="1.3" stroke-linecap="round" pointer-events="none" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="etco2" cx="${cx}" cy="${y}" r="6.5" fill="transparent" />`);
+        }
+        if (Number.isFinite(s.sys)) {
+          const y = vitalValToY(s.sys);
+          parts.push(`<path d="M${cx - 3.1} ${y - 3} L${cx} ${y + 1.4} L${cx + 3.1} ${y - 3}" fill="none" stroke="#111111" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="sys" cx="${cx}" cy="${y}" r="6.5" fill="transparent" />`);
+        }
+        if (Number.isFinite(s.dia)) {
+          const y = vitalValToY(s.dia);
+          parts.push(`<path d="M${cx - 3.1} ${y + 3} L${cx} ${y - 1.4} L${cx + 3.1} ${y + 3}" fill="none" stroke="#111111" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="dia" cx="${cx}" cy="${y}" r="6.5" fill="transparent" />`);
+        }
+        if (Number.isFinite(s.mean)) {
+          const y = vitalValToY(s.mean);
+          parts.push(`<line x1="${cx - 3.6}" y1="${y}" x2="${cx + 3.6}" y2="${y}" stroke="#111111" stroke-width="1.6" stroke-linecap="round" pointer-events="none" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="mean" cx="${cx}" cy="${y}" r="6.5" fill="transparent" />`);
+        }
+        if (s.surgStart) {
+          parts.push(`<circle cx="${cx}" cy="${INH_H + 7}" r="4.1" fill="#FFFFFF" stroke="#111111" stroke-width="1.2" /><circle cx="${cx}" cy="${INH_H + 7}" r="1.4" fill="#111111" />`);
+        }
+        if (s.surgEnd) {
+          parts.push(`<circle cx="${cx}" cy="${INH_H + 7}" r="4.1" fill="#FFFFFF" stroke="#111111" stroke-width="1.2" /><line x1="${cx - 2.6}" y1="${INH_H + 4.4}" x2="${cx + 2.6}" y2="${INH_H + 9.6}" stroke="#111111" stroke-width="1.1" /><line x1="${cx + 2.6}" y1="${INH_H + 4.4}" x2="${cx - 2.6}" y2="${INH_H + 9.6}" stroke="#111111" stroke-width="1.1" />`);
+        }
+      });
+      return parts.join('');
+    }
+
+    function buildTopMonitorGridHtml(pageObj, editable = true) {
+      const startMin = parseStartMinutes(pageObj.startTime);
+      const labels15 = ['00', '15', '30', '45', '00', '15', '30', '45', '00', '15', '30', '45'];
+
+      let clockHtml = '<div class="grid grid-cols-12 h-[13px] text-[8px] font-bold text-[#222] tabular-nums">';
+      let minHtml = '<div class="grid grid-cols-12 h-[13px] text-[8px] font-bold border-b-[1.5px] border-[#111] tabular-nums">';
+      for (let i = 0; i < 12; i++) {
+        const bLeft = i === 0 ? '' : (i % 4 === 0 ? 'border-l-[1.5px] border-[#111]' : 'border-l border-[#555]');
+        const clockStr = formatClock(startMin + i * 15, i % 4 !== 0);
+        clockHtml += `<div class="${bLeft} px-0.5 flex items-center justify-center">${clockStr}</div>`;
+        minHtml += `<div class="${bLeft} px-0.5 flex items-center justify-center">${labels15[i]}</div>`;
+      }
+      clockHtml += '</div>';
+      minHtml += '</div>';
+
+      const rows = [
+        { key: 'fluid', border: 'border-b border-[#666]' },
+        { key: 'temp',  border: 'border-b border-[#666]' },
+        { key: 'crt',   border: 'border-b border-[#666]' },
+        { key: 'spo2',  border: 'border-b border-[#666]' },
+        { key: 'o2',    border: 'border-b-[1.5px] border-[#111]' }
+      ];
+
+      let dataRowsHtml = '';
+      rows.forEach(r => {
+        dataRowsHtml += `<div class="grid grid-cols-12 h-[16px] ${r.border}">`;
+        for (let i = 0; i < 12; i++) {
+          const bLeft = i === 0 ? '' : (i % 4 === 0 ? 'border-l-[1.5px] border-[#111]' : 'border-l border-[#555]');
+          const val = (pageObj.blocks[i] && pageObj.blocks[i][r.key]) || '';
+          if (editable) {
+            dataRowsHtml += `<div class="${bLeft} flex items-center"><input data-block="${i}" data-bkey="${r.key}" type="text" value="${val.replace(/"/g, '&quot;')}" class="block-input chart-input text-center text-[8.5px]" /></div>`;
+          } else {
+            dataRowsHtml += `<div class="${bLeft} flex items-center justify-center text-[8.5px] text-[#111]">${val.replace(/</g, '&lt;')}</div>`;
+          }
+        }
+        dataRowsHtml += '</div>';
+      });
+
+      return clockHtml + minHtml + dataRowsHtml;
+    }
+
+    function renderTopMonitorGrid() {
+      document.getElementById('top-monitor-grid').innerHTML = buildTopMonitorGridHtml(curPage(), true);
+    }
+
+    function renderGraphSvg() {
+      document.getElementById('graph-svg').innerHTML = buildGraphSvgMarkup(curPage(), appState.selectedSlot);
+    }
+
+    function renderSlotDropdown() {
+      const p = curPage();
+      const sel = document.getElementById('ctrl-slot');
+      const startMin = parseStartMinutes(p.startTime);
+      sel.innerHTML = Array.from({ length: TOTAL_SLOTS }, (_, i) => {
+        const clk = formatClock(startMin + i * 5);
+        const hasData = slotHasAnyData(p.slots[i]);
+        return `<option value="${i}" ${i === appState.selectedSlot ? 'selected' : ''}>${clk} (+${i * 5}분)${hasData ? ' ●' : ''}</option>`;
+      }).join('');
+      document.getElementById('slot-clock-label').textContent = `${formatClock(startMin + appState.selectedSlot * 5)} (+${appState.selectedSlot * 5}분)`;
+    }
+
+    function loadSlotIntoEditor() {
+      const p = curPage();
+      const cur = p.slots[appState.selectedSlot];
+      const hasOwn = slotHasAnyData(cur);
+      let sourceSlot = cur;
+      let carriedLabel = '';
+
+      if (!hasOwn) {
+        for (let k = appState.selectedSlot - 1; k >= 0; k--) {
+          if (slotHasAnyData(p.slots[k])) {
+            sourceSlot = p.slots[k];
+            carriedLabel = formatClock(parseStartMinutes(p.startTime) + k * 5);
+            break;
+          }
+        }
+        // If Page 2+ slot 0 is empty, also carry forward from the last recorded slot of the previous page!
+        if (!carriedLabel && appState.currentPageIdx > 0) {
+          const prevP = appState.pages[appState.currentPageIdx - 1];
+          for (let k = TOTAL_SLOTS - 1; k >= 0; k--) {
+            if (slotHasAnyData(prevP.slots[k])) {
+              sourceSlot = prevP.slots[k];
+              carriedLabel = `이전 장 ${formatClock(parseStartMinutes(prevP.startTime) + k * 5)}`;
+              break;
+            }
+          }
+        }
+      }
+
+      const bi = Math.floor(appState.selectedSlot / 3);
+      let sourceBlock = p.blocks[bi];
+      if (!blockHasAnyData(sourceBlock)) {
+        for (let b = bi - 1; b >= 0; b--) {
+          if (blockHasAnyData(p.blocks[b])) {
+            sourceBlock = p.blocks[b];
+            break;
+          }
+        }
+      }
+
+      document.getElementById('v-inh').value = Number.isFinite(sourceSlot.inh) ? sourceSlot.inh : '';
+      document.getElementById('v-pulse').value = Number.isFinite(sourceSlot.pulse) ? sourceSlot.pulse : '';
+      document.getElementById('v-resp').value = Number.isFinite(sourceSlot.resp) ? sourceSlot.resp : '';
+      document.getElementById('v-etco2').value = Number.isFinite(sourceSlot.etco2) ? sourceSlot.etco2 : '';
+      document.getElementById('v-sys').value = Number.isFinite(sourceSlot.sys) ? sourceSlot.sys : '';
+      document.getElementById('v-mean').value = Number.isFinite(sourceSlot.mean) ? sourceSlot.mean : '';
+      document.getElementById('v-dia').value = Number.isFinite(sourceSlot.dia) ? sourceSlot.dia : '';
+      document.getElementById('v-surg-start').checked = hasOwn ? !!cur.surgStart : false;
+      document.getElementById('v-surg-end').checked = hasOwn ? !!cur.surgEnd : false;
+
+      document.getElementById('v-fluid').value = sourceBlock.fluid || '';
+      document.getElementById('v-temp').value = sourceBlock.temp || '';
+      document.getElementById('v-crt').value = sourceBlock.crt || '';
+      document.getElementById('v-spo2').value = sourceBlock.spo2 || '';
+      document.getElementById('v-o2').value = sourceBlock.o2 || '';
+
+      const banner = document.getElementById('carry-banner');
+      if (hasOwn) {
+        banner.textContent = '이미 기록된 칸입니다. 그래프 기호를 위아래로 드래그하거나 입력칸을 수정하세요.';
+      } else if (carriedLabel) {
+        banner.textContent = `직전 기록(${carriedLabel}) 값을 유지했습니다. 바뀐 수치만 수정 후 기록하세요.`;
+      } else {
+        banner.textContent = '바이탈을 기록하면 다음 5분 칸에도 값이 유지됩니다. 차트 기호는 드래그로 조절 가능합니다.';
+      }
+    }
+
+    function syncWeight(valStr, notify = true) {
+      let w = parseFloat(valStr);
+      if (Number.isFinite(w) && w > 100) {
+        w = 100;
+        valStr = '100';
+        if (notify) showToast('체중은 최대 100 kg까지 입력할 수 있습니다.');
+      }
+      document.getElementById('ctrl-weight').value = valStr;
+      document.getElementById('f-wt').value = valStr;
+      document.getElementById('panel-wt-badge').textContent = Number.isFinite(w) && w > 0 ? `체중 ${w.toFixed(1)} kg` : '체중 미입력';
+    }
+
+    // ── Multi-Page A4 Print Builder (Clones #a4-sheet for EVERY page with its own values & SVG!) ──
+    function buildAllPagesForPrint() {
+      syncDomToCurrentPage();
+      const printContainer = document.getElementById('print-all-pages');
+      printContainer.innerHTML = '';
+      const templateNode = document.getElementById('a4-sheet');
+      const total = appState.pages.length;
+
+      appState.pages.forEach((p, idx) => {
+        const clone = templateNode.cloneNode(true);
+        clone.removeAttribute('id');
+
+        // Remove duplicate IDs inside clone while applying page-specific values
+        clone.querySelectorAll('[id]').forEach(el => {
+          const origId = el.id;
+          if (origId === 'sheet-page-indicator') {
+            el.textContent = `Page ${idx + 1} / ${total}`;
+          } else if (origId === 'top-monitor-grid') {
+            el.innerHTML = buildTopMonitorGridHtml(p, false);
+          } else if (origId === 'graph-svg') {
+            el.innerHTML = buildGraphSvgMarkup(p, -1);
+          } else if (el.tagName === 'INPUT') {
+            if (el.type === 'checkbox') {
+              el.checked = !!(p.checks && p.checks[origId]);
+              if (el.checked) el.setAttribute('checked', 'checked');
+              else el.removeAttribute('checked');
+            } else {
+              const v = (p.inputs && p.inputs[origId] !== undefined) ? p.inputs[origId] : '';
+              el.value = v;
+              el.setAttribute('value', v);
+            }
+          } else if (el.tagName === 'TEXTAREA') {
+            const v = (p.inputs && p.inputs[origId] !== undefined) ? p.inputs[origId] : '';
+            el.value = v;
+            el.textContent = v;
+          }
+          el.removeAttribute('id');
+        });
+
+        clone.querySelectorAll('.asa-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.asa === p.asa);
+        });
+
+        printContainer.appendChild(clone);
+      });
+    }
+
+    // ── Multi-Page Presets & JSON Backup ──
+    function collectAllPagesSnapshot() {
+      syncDomToCurrentPage();
+      return {
+        version: 4,
+        currentPageIdx: appState.currentPageIdx,
+        pages: appState.pages.map(p => ({
+          startTime: p.startTime,
+          asa: p.asa,
+          inputs: { ...p.inputs },
+          checks: { ...p.checks },
+          slots: p.slots.map(s => ({ ...s })),
+          blocks: p.blocks.map(b => ({ ...b }))
+        }))
+      };
+    }
+
+    function applyAllPagesSnapshot(snap) {
+      if (!snap || typeof snap !== 'object') return;
+      if (Array.isArray(snap.pages) && snap.pages.length > 0) {
+        appState.pages = snap.pages.map(p => ({
+          startTime: p.startTime || '16:05',
+          asa: p.asa || null,
+          inputs: { ...(p.inputs || {}) },
+          checks: { ...(p.checks || {}) },
+          slots: Array.from({ length: TOTAL_SLOTS }, (_, i) => ({ ...makeEmptySlot(), ...(p.slots && p.slots[i] ? p.slots[i] : {}) })),
+          blocks: Array.from({ length: 12 }, (_, i) => ({ ...makeEmptyBlock(), ...(p.blocks && p.blocks[i] ? p.blocks[i] : {}) }))
+        }));
+        appState.currentPageIdx = Math.min(appState.pages.length - 1, snap.currentPageIdx || 0);
+      } else {
+        // Backward compatibility with single-page v3 snapshot
+        appState.pages = [{
+          startTime: snap.startTime || '16:05',
+          asa: snap.asa || null,
+          inputs: { ...(snap.inputs || {}) },
+          checks: { ...(snap.checks || {}) },
+          slots: Array.from({ length: TOTAL_SLOTS }, (_, i) => ({ ...makeEmptySlot(), ...(snap.slots && snap.slots[i] ? snap.slots[i] : {}) })),
+          blocks: Array.from({ length: 12 }, (_, i) => ({ ...makeEmptyBlock(), ...(snap.blocks && snap.blocks[i] ? snap.blocks[i] : {}) }))
+        }];
+        appState.currentPageIdx = 0;
+      }
+      appState.selectedSlot = 0;
+      loadCurrentPageToDom();
+    }
+
+    function getPresets() {
+      try { return JSON.parse(localStorage.getItem(PRESET_STORAGE_KEY) || '[]'); }
+      catch (e) { return []; }
+    }
+
+    function savePresets(list) {
+      try { localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(list)); }
+      catch (e) { showToast('브라우저 저장 공간에 접근할 수 없어 JSON 내보내기를 이용해 주세요.'); }
+    }
+
+    function renderPresetList() {
+      const list = getPresets();
+      const wrap = document.getElementById('preset-list');
+      if (list.length === 0) {
+        wrap.innerHTML = '<div class="text-xs text-[#9A8575] text-center py-5 bg-[#FFFDF9] rounded-lg border border-dashed border-[#D8C9B6]">저장된 프리셋이 없습니다. 위 입력창에 이름을 적어 저장해 보세요.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map((p, idx) => {
+        const pgCount = (p.data && Array.isArray(p.data.pages)) ? p.data.pages.length : 1;
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#FFFDF9] border border-[#E6DCCE]">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-[#2C211B] truncate">${p.name} <span class="text-[10px] font-bold text-[#7C5233]">(${pgCount}장)</span></div>
+              <div class="text-[10px] text-[#7D6859]">${p.savedAt}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-load-preset="${idx}" class="preset-load-btn px-2.5 py-1 rounded text-[11px] font-bold bg-[#7C5233] text-[#FFFDF9] hover:bg-[#664228] cursor-pointer">불러오기</button>
+              <button type="button" data-del-preset="${idx}" class="preset-del-btn px-2 py-1 rounded text-[11px] font-bold bg-[#FAF0EB] text-[#963C2E] border border-[#E5C5B8] hover:bg-[#F2DDD4] cursor-pointer">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ── Exact 1:1 Styled Multi-Sheet Excel Export via ExcelJS (Record P1..Pn + 5min Vitals All) ──
+    async function exportToExcel() {
+      if (typeof ExcelJS === 'undefined') {
+        showToast('엑셀 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      syncDomToCurrentPage();
+      const wb = new ExcelJS.Workbook();
+      wb.creator = 'Veterinary Anesthesia Record Builder';
+      wb.created = new Date();
+
+      const sHair   = { style: 'hair',   color: { argb: 'FF888888' } };
+      const sGrid   = { style: 'thin',   color: { argb: 'FF888888' } };
+      const sThin   = { style: 'thin',   color: { argb: 'FF444444' } };
+      const sGrid15 = { style: 'thin',   color: { argb: 'FF222222' } };
+      const sMed    = { style: 'medium', color: { argb: 'FF111111' } };
+      const sDouble = { style: 'double', color: { argb: 'FF111111' } };
+
+      const fillSoft = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF4F4F4' } };
+      const fillHdr  = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEAEAEA' } };
+
+      const fTitle  = { name: 'Georgia', size: 22, bold: true, color: { argb: 'FF111111' } };
+      const fSec    = { name: 'Arial', size: 8.5, bold: true, color: { argb: 'FF111111' } };
+      const fLbl    = { name: 'Arial', size: 8, bold: true, color: { argb: 'FF222222' } };
+      const fVal    = { name: 'Arial', size: 8, bold: false, color: { argb: 'FF111111' } };
+      const fTiny   = { name: 'Arial', size: 7, bold: false, color: { argb: 'FF222222' } };
+      const fTinyB  = { name: 'Arial', size: 7, bold: true, color: { argb: 'FF111111' } };
+      const fAxis   = { name: 'Arial', size: 7.5, bold: true, color: { argb: 'FF222222' } };
+      const fBoxHdr = { name: 'Arial', size: 8.5, bold: true, italic: true, color: { argb: 'FF111111' } };
+      const fSym    = { name: 'Arial', size: 8, bold: true, color: { argb: 'FF111111' } };
+
+      const alLeft    = { horizontal: 'left', vertical: 'middle', wrapText: true };
+      const alLeftTop = { horizontal: 'left', vertical: 'top', wrapText: true };
+      const alCenter  = { horizontal: 'center', vertical: 'middle', wrapText: true };
+      const alRight   = { horizontal: 'right', vertical: 'middle' };
+
+      function mergeStyle(ws, r1, c1, r2, c2, text, font, align, fill) {
+        if (r1 !== r2 || c1 !== c2) ws.mergeCells(r1, c1, r2, c2);
+        const tl = ws.getCell(r1, c1);
+        if (text !== undefined && text !== null) tl.value = text;
+        for (let r = r1; r <= r2; r++) {
+          for (let c = c1; c <= c2; c++) {
+            const cell = ws.getCell(r, c);
+            if (font) cell.font = font;
+            if (align) cell.alignment = align;
+            if (fill) cell.fill = fill;
+          }
+        }
+      }
+
+      function boxBorder(ws, r1, c1, r2, c2, edges) {
+        for (let r = r1; r <= r2; r++) {
+          for (let c = c1; c <= c2; c++) {
+            const cell = ws.getCell(r, c);
+            const cur = cell.border ? { ...cell.border } : {};
+            if (r === r1 && edges.top) cur.top = edges.top;
+            if (r === r2 && edges.bottom) cur.bottom = edges.bottom;
+            if (c === c1 && edges.left) cur.left = edges.left;
+            if (c === c2 && edges.right) cur.right = edges.right;
+            cell.border = cur;
+          }
+        }
+      }
+
+      function vitalToRow(val) {
+        const v = Math.max(5, Math.min(210, val));
+        if (v >= 100) return Math.round(31 + (200 - v) / 10); // 200->R31, 100->R41
+        return Math.round(41 + (100 - v) / 5);                 // 100->R41, 10->R59
+      }
+
+      function inhToRow(val) {
+        const v = Math.max(0.5, Math.min(3.0, val));
+        return Math.round(24 + (3.0 - v) / 0.5); // 3.0->R24, 0.5->R29
+      }
+
+      const allVitalsRows = [];
+      const totalPages = appState.pages.length;
+
+      appState.pages.forEach((p, pIdx) => {
+        const g = (id) => ((p.inputs && p.inputs[id]) || '').trim();
+        const chk = (id) => (p.checks && p.checks[id]) ? '☑' : '☐';
+        const startMin = parseStartMinutes(p.startTime);
+
+        const ws = wb.addWorksheet(`Record P${pIdx + 1}`, {
+          views: [{ showGridLines: true }],
+          pageSetup: {
+            paperSize: 9, // A4
+            orientation: 'portrait',
+            fitToPage: true,
+            fitToWidth: 1,
+            fitToHeight: 1,
+            margins: { left: 0.3, right: 0.3, top: 0.3, bottom: 0.3, header: 0.1, footer: 0.1 }
+          }
+        });
+
+        // Column widths (50 cols exact match to veterinary_anesthesia_record.xlsx)
+        for (let c = 1; c <= 6; c++) ws.getColumn(c).width = 2.4;
+        ws.getColumn(7).width = 3.6;
+        for (let c = 8; c <= 43; c++) ws.getColumn(c).width = 2.05;
+        for (let c = 44; c <= 50; c++) ws.getColumn(c).width = 3.2;
+
+        // 1. TOP HEADER BLOCK (Rows 1-6)
+        for (let r = 1; r <= 6; r++) ws.getRow(r).height = 17;
+        mergeStyle(ws, 1, 1, 6, 21, 'Anesthesia\nRecord', fTitle, alCenter);
+        boxBorder(ws, 1, 1, 6, 21, { bottom: sDouble, right: sThin });
+
+        mergeStyle(ws, 1, 22, 1, 28, 'Chart Number', fLbl, alLeft);
+        mergeStyle(ws, 1, 29, 1, 44, g('f-chart-no'), fVal, alLeft);
+        boxBorder(ws, 1, 29, 1, 44, { bottom: sThin });
+        mergeStyle(ws, 1, 45, 1, 50, `Page ${pIdx + 1} / ${totalPages}`, fTinyB, alRight);
+
+        mergeStyle(ws, 2, 22, 2, 28, 'Species', fLbl, alLeft);
+        mergeStyle(ws, 2, 29, 2, 50, `${chk('sp-canine')} Canine      ${chk('sp-feline')} Feline      ${chk('sp-etc')} Etc ( ${g('f-sp-etc')} )`, fVal, alLeft);
+
+        mergeStyle(ws, 3, 22, 3, 28, 'Sex', fLbl, alLeft);
+        mergeStyle(ws, 3, 29, 3, 50, `${chk('sex-m')} M      ${chk('sex-f')} F      ${chk('sex-cm')} CM      ${chk('sex-fs')} FS`, fVal, alLeft);
+
+        mergeStyle(ws, 4, 22, 4, 28, 'Breed', fLbl, alLeft);
+        mergeStyle(ws, 4, 29, 4, 38, g('f-breed'), fVal, alLeft);
+        boxBorder(ws, 4, 29, 4, 38, { bottom: sThin });
+
+        mergeStyle(ws, 5, 22, 5, 28, 'Name', fLbl, alLeft);
+        mergeStyle(ws, 5, 29, 5, 38, g('f-name'), fVal, alLeft);
+        boxBorder(ws, 5, 29, 5, 38, { bottom: sThin });
+
+        mergeStyle(ws, 6, 22, 6, 28, 'Birth day (years)', fLbl, alLeft);
+        mergeStyle(ws, 6, 29, 6, 38, g('f-age'), fVal, alLeft);
+        boxBorder(ws, 6, 29, 6, 38, { bottom: sThin });
+
+        mergeStyle(ws, 4, 40, 4, 44, 'Subscription', fBoxHdr, alCenter, fillSoft);
+        mergeStyle(ws, 5, 40, 6, 44, `${chk('chk-sub')} Yes`, fVal, alCenter);
+        boxBorder(ws, 4, 40, 6, 44, { top: sMed, bottom: sMed, left: sMed, right: sMed });
+
+        mergeStyle(ws, 4, 45, 4, 50, 'C P R', fBoxHdr, alCenter, fillSoft);
+        mergeStyle(ws, 5, 45, 5, 50, `${chk('chk-cpr-yes')} Yes`, fVal, alCenter);
+        mergeStyle(ws, 6, 45, 6, 50, `${chk('chk-cpr-dnr')} DNR`, fVal, alCenter);
+        boxBorder(ws, 4, 45, 6, 50, { top: sMed, bottom: sMed, left: sMed, right: sMed });
+        boxBorder(ws, 6, 1, 6, 50, { bottom: sDouble });
+
+        // 2. PRE-OP & PRE-ANESTHETIC INFO (Rows 7-16)
+        ws.getRow(7).height = 14;
+        ws.getRow(8).height = 17;
+        const r7Cols = [
+          [1, 5, 'Date', g('f-date')],
+          [6, 15, 'Pre-operative Diagnosis', g('f-pre-dx')],
+          [16, 24, 'Proposed Operation', g('f-prop-op')],
+          [25, 32, 'Surgeon / Assistant', g('f-surgeon')],
+          [33, 39, 'Anesthetist', g('f-anesthetist')],
+          [40, 50, `Time Requested :  ${chk('chk-am')} A.M   ${chk('chk-pm')} P.M.`, '']
+        ];
+        r7Cols.forEach(([c1, c2, lbl, val]) => {
+          mergeStyle(ws, 7, c1, 7, c2, lbl, fTinyB, alLeft, fillSoft);
+          mergeStyle(ws, 8, c1, 8, c2, val, fVal, alLeft);
+          boxBorder(ws, 7, c1, 8, c2, { top: sThin, bottom: sThin, left: sThin, right: sThin });
+        });
+
+        ws.getRow(9).height = 13;
+        ws.getRow(10).height = 17;
+        mergeStyle(ws, 9, 1, 10, 5, 'Pre-anesth\nValues', fTinyB, alCenter, fillSoft);
+        boxBorder(ws, 9, 1, 10, 5, { top: sThin, bottom: sThin, left: sThin, right: sThin });
+
+        const preVals = [
+          [6, 9, 'Wt (kg)', g('f-wt')],
+          [10, 13, 'Temp', g('f-temp')],
+          [14, 17, 'H.R.', g('f-hr')],
+          [18, 21, 'R.R.', g('f-rr')],
+          [22, 24, 'C.R.T.', g('f-crt')],
+          [25, 27, 'Hb', g('f-hb')],
+          [28, 30, 'P.C.V.', g('f-pcv')],
+          [31, 33, 'T.P.', g('f-tp')],
+          [34, 36, 'B.U.N.', g('f-bun')]
+        ];
+        preVals.forEach(([c1, c2, lbl, val]) => {
+          mergeStyle(ws, 9, c1, 9, c2, lbl, fTinyB, alCenter, fillSoft);
+          mergeStyle(ws, 10, c1, 10, c2, val, fVal, alCenter);
+          boxBorder(ws, 9, c1, 10, c2, { top: sThin, bottom: sThin, left: sThin, right: sThin });
+        });
+
+        const asaStr = ['1', '2', '3', '4', '5', 'E'].map(x => p.asa === x ? `[${x}]` : x).join('   ');
+        mergeStyle(ws, 9, 37, 10, 50, `ASA Status :  ${asaStr}`, fLbl, alCenter);
+        boxBorder(ws, 9, 37, 10, 50, { top: sThin, bottom: sThin, left: sThin, right: sThin });
+
+        // Rows 11-16: Pre-anesth Med (5 rows: R12-R16) & Induction Agent (3 rows: R12-R14) + Technique (R15) + Position (R16)
+        ws.getRow(11).height = 14;
+        for (let r = 12; r <= 16; r++) ws.getRow(r).height = 14.5;
+
+        mergeStyle(ws, 11, 1, 11, 10, 'Pre-anesth Med.', fTinyB, alLeft, fillSoft);
+        mergeStyle(ws, 11, 11, 11, 16, 'Dose (mg / mL)', fTinyB, alCenter, fillSoft);
+        mergeStyle(ws, 11, 17, 11, 21, 'Route', fTinyB, alCenter, fillSoft);
+        mergeStyle(ws, 11, 22, 11, 25, 'Time', fTinyB, alCenter, fillSoft);
+        boxBorder(ws, 11, 1, 11, 25, { top: sThin, bottom: sThin, left: sThin, right: sThin });
+
+        for (let i = 0; i < 5; i++) {
+          const r = 12 + i;
+          mergeStyle(ws, r, 1, r, 10, g(`pre-name-${i}`), fVal, alLeft);
+          mergeStyle(ws, r, 11, r, 16, g(`pre-dose-${i}`), fTiny, alCenter);
+          mergeStyle(ws, r, 17, r, 21, g(`pre-route-${i}`), fTiny, alCenter);
+          mergeStyle(ws, r, 22, r, 25, g(`pre-time-${i}`), fTiny, alCenter);
+          boxBorder(ws, r, 1, r, 10, { top: sHair, bottom: sHair, left: sThin, right: sHair });
+          boxBorder(ws, r, 11, r, 16, { top: sHair, bottom: sHair, left: sHair, right: sHair });
+          boxBorder(ws, r, 17, r, 21, { top: sHair, bottom: sHair, left: sHair, right: sHair });
+          boxBorder(ws, r, 22, r, 25, { top: sHair, bottom: sHair, left: sHair, right: sThin });
+        }
+
+        mergeStyle(ws, 11, 26, 11, 35, 'Induction Agent', fTinyB, alLeft, fillSoft);
+        mergeStyle(ws, 11, 36, 11, 41, 'Dose (mg / mL)', fTinyB, alCenter, fillSoft);
+        mergeStyle(ws, 11, 42, 11, 46, 'Route', fTinyB, alCenter, fillSoft);
+        mergeStyle(ws, 11, 47, 11, 50, 'Time', fTinyB, alCenter, fillSoft);
+        boxBorder(ws, 11, 26, 11, 50, { top: sThin, bottom: sThin, left: sThin, right: sThin });
+
+        for (let i = 0; i < 3; i++) {
+          const r = 12 + i;
+          mergeStyle(ws, r, 26, r, 35, g(`ind-name-${i}`), fVal, alLeft);
+          mergeStyle(ws, r, 36, r, 41, g(`ind-dose-${i}`), fTiny, alCenter);
+          mergeStyle(ws, r, 42, r, 46, g(`ind-route-${i}`), fTiny, alCenter);
+          mergeStyle(ws, r, 47, r, 50, g(`ind-time-${i}`), fTiny, alCenter);
+          boxBorder(ws, r, 26, r, 35, { top: sHair, bottom: sHair, left: sThin, right: sHair });
+          boxBorder(ws, r, 36, r, 41, { top: sHair, bottom: sHair, left: sHair, right: sHair });
+          boxBorder(ws, r, 42, r, 46, { top: sHair, bottom: sHair, left: sHair, right: sHair });
+          boxBorder(ws, r, 47, r, 50, { top: sHair, bottom: sHair, left: sHair, right: sThin });
+        }
+
+        const tubeStr = g('f-tube-size') || '______';
+        mergeStyle(ws, 15, 26, 15, 50, `Technique :  ${chk('tech-mask')} Mask    ${chk('tech-tube')} Tube (Murphy / Armored)  ${tubeStr} mm`, fVal, alLeft);
+        boxBorder(ws, 15, 26, 15, 50, { top: sThin, bottom: sThin, left: sThin, right: sThin });
+
+        mergeStyle(ws, 16, 26, 16, 50, `Body Position :  ${chk('pos-lat')} Lateral (${chk('pos-r')}R / ${chk('pos-l')}L)    ${chk('pos-st')} Sternal    ${chk('pos-do')} Dorsal`, fVal, alLeft);
+        boxBorder(ws, 16, 26, 16, 50, { top: sThin, bottom: sDouble, left: sThin, right: sThin });
+        boxBorder(ws, 16, 1, 16, 25, { bottom: sDouble });
+
+        // 3. MAIN MONITORING GRID (Rows 17-60)
+        ws.getRow(17).height = 13;
+        ws.getRow(18).height = 13;
+        mergeStyle(ws, 17, 1, 18, 7, 'TIME (00:00–24:00)', fTinyB, alLeft);
+        boxBorder(ws, 17, 1, 18, 7, { bottom: sMed, left: sThin, right: sMed });
+
+        const labels15 = [0, 15, 30, 45, 0, 15, 30, 45, 0, 15, 30, 45];
+        for (let idx = 0; idx < 12; idx++) {
+          const cs = 8 + idx * 3;
+          const clkStr = formatClock(startMin + idx * 15, idx % 4 !== 0);
+          mergeStyle(ws, 17, cs, 17, cs + 2, clkStr, fTinyB, alCenter);
+          mergeStyle(ws, 18, cs, 18, cs + 2, labels15[idx], fTinyB, alCenter);
+          ws.getCell(18, cs).numFmt = '00';
+          boxBorder(ws, 17, cs, 18, cs + 2, { bottom: sMed, left: idx % 4 === 0 ? sMed : sGrid15, right: sGrid });
+        }
+
+        mergeStyle(ws, 17, 44, 18, 50, 'TOTALS', fSec, alCenter, fillHdr);
+        boxBorder(ws, 17, 44, 18, 50, { bottom: sMed, left: sMed, right: sThin });
+
+        // Rows 19-23: Fluids, Temp, CRT, SpO2, O2
+        const topMon = [
+          [19, 'Fluids', 'fluid'],
+          [20, 'Temperature', 'temp'],
+          [21, 'C.R.T.', 'crt'],
+          [22, 'SpO₂ (%)', 'spo2'],
+          [23, 'O₂ (L/Min)', 'o2']
+        ];
+        topMon.forEach(([r, lbl, key]) => {
+          ws.getRow(r).height = 14;
+          mergeStyle(ws, r, 1, r, 7, lbl, fTinyB, alLeft, fillSoft);
+          boxBorder(ws, r, 1, r, 7, { top: sThin, bottom: r === 23 ? sMed : sThin, left: sThin, right: sMed });
+          for (let idx = 0; idx < 12; idx++) {
+            const cs = 8 + idx * 3;
+            const val = (p.blocks[idx] && p.blocks[idx][key]) || '';
+            mergeStyle(ws, r, cs, r, cs + 2, val, fTiny, alCenter);
+            boxBorder(ws, r, cs, r, cs + 2, { top: sThin, bottom: r === 23 ? sMed : sThin, left: idx % 4 === 0 ? sMed : sGrid15, right: sGrid });
+          }
+        });
+
+        // TOTALS Right Box: Fluids (3 rows: R19-R21) & Meds (2 rows: R22-R23)
+        mergeStyle(ws, 19, 44, 19, 50, `Fluids : ${g('f-total-fluid-1')}`, fTinyB, alLeft);
+        mergeStyle(ws, 20, 44, 20, 50, g('f-total-fluid-2'), fTiny, alLeft);
+        mergeStyle(ws, 21, 44, 21, 50, g('f-total-fluid-3'), fTiny, alLeft);
+        boxBorder(ws, 19, 44, 21, 50, { top: sMed, bottom: sThin, left: sMed, right: sThin });
+
+        mergeStyle(ws, 22, 44, 22, 50, `Meds : ${g('f-total-med-1')}`, fTinyB, alLeft);
+        mergeStyle(ws, 23, 44, 23, 50, g('f-total-med-2'), fTiny, alLeft);
+        boxBorder(ws, 22, 44, 23, 50, { top: sThin, bottom: sMed, left: sMed, right: sThin });
+
+        function drawGraphRow(r, bottomSide = sGrid) {
+          for (let c = 8; c <= 43; c++) {
+            const off = c - 8;
+            const lSide = off % 12 === 0 ? sMed : (off % 3 === 0 ? sGrid15 : sHair);
+            const rSide = c === 43 ? sMed : sHair;
+            ws.getCell(r, c).border = { top: sGrid, bottom: bottomSide, left: lSide, right: rSide };
+            ws.getCell(r, c).font = fSym;
+            ws.getCell(r, c).alignment = alCenter;
+          }
+        }
+
+        // Rows 24-29: Inhalant (%) 3.0 -> 0.5 (ISO & SEVO only)
+        [3.0, 2.5, 2.0, 1.5, 1.0, 0.5].forEach((lvl, idx) => {
+          const r = 24 + idx;
+          ws.getRow(r).height = 13.5;
+          const cy = ws.getCell(r, 7);
+          cy.value = lvl;
+          cy.font = fAxis;
+          cy.alignment = alRight;
+          cy.numFmt = '0.0';
+          drawGraphRow(r, r === 29 ? sMed : sGrid);
+        });
+        mergeStyle(ws, 24, 1, 24, 6, 'Inhalant (%)', fTinyB, alLeft);
+        mergeStyle(ws, 25, 1, 25, 6, `${chk('inh-iso')} ISO`, fVal, alLeft);
+        mergeStyle(ws, 26, 1, 26, 6, `${chk('inh-sevo')} SEVO`, fVal, alLeft);
+        boxBorder(ws, 24, 1, 29, 7, { top: sMed, bottom: sMed, left: sThin, right: sMed });
+
+        // Rows 30-60: Vitals Graph Paper (uniform 2-row spacing: 200..100 step 10, 100..10 step 5)
+        const vitTicks = {
+          31: 200, 33: 180, 35: 160, 37: 140, 39: 120, 41: 100,
+          43: 90, 45: 80, 47: 70, 49: 60, 51: 50, 53: 40, 55: 30, 57: 20, 59: 10
+        };
+        for (let r = 30; r <= 60; r++) {
+          ws.getRow(r).height = 11.5;
+          if (vitTicks[r] !== undefined) {
+            const cy = ws.getCell(r, 7);
+            cy.value = vitTicks[r];
+            cy.font = fAxis;
+            cy.alignment = alRight;
+            cy.numFmt = '0';
+          }
+          drawGraphRow(r, r === 60 ? sMed : (r === 41 ? sGrid15 : sGrid));
+        }
+
+        // Left Symbols Legend (with ⨉ EtCO2)
+        const legend = [
+          [32, 'Symbols', fSec],
+          [34, '●  Pulse', fVal],
+          [36, '○  Resp', fVal],
+          [38, '⨉  EtCO₂', fVal],
+          [41, 'Blood Pressure', fTinyB],
+          [43, '∨  Systolic', fVal],
+          [45, '∧  Diastolic', fVal],
+          [47, '―  Mean', fVal],
+          [51, 'Surgery', fTinyB],
+          [53, '⊙  Start', fVal],
+          [55, '⊗  End', fVal]
+        ];
+        legend.forEach(([r, txt, fnt]) => mergeStyle(ws, r, 1, r, 6, txt, fnt, alLeft));
+        boxBorder(ws, 30, 1, 60, 7, { top: sMed, bottom: sMed, left: sThin, right: sMed });
+
+        // Right REMARKS box (Rows 24-60)
+        mergeStyle(ws, 24, 44, 24, 50, 'REMARKS', fSec, alCenter, fillHdr);
+        mergeStyle(ws, 25, 44, 60, 50, g('f-remarks'), fVal, alLeftTop);
+        boxBorder(ws, 24, 44, 24, 50, { top: sMed, bottom: sThin, left: sMed, right: sThin });
+        boxBorder(ws, 25, 44, 60, 50, { top: sThin, bottom: sMed, left: sMed, right: sThin });
+
+        // Plot 5-minute symbols directly into the 36-column Excel graph cells!
+        const appendSym = (r, c, sym) => {
+          const cell = ws.getCell(r, c);
+          cell.value = cell.value ? `${cell.value}${sym}` : sym;
+        };
+        p.slots.forEach((s, i) => {
+          const col = 8 + i;
+          if (Number.isFinite(s.inh))   appendSym(inhToRow(s.inh), col, '✓');
+          if (s.surgStart)              appendSym(30, col, '⊙');
+          if (s.surgEnd)                appendSym(30, col, '⊗');
+          if (Number.isFinite(s.pulse)) appendSym(vitalToRow(s.pulse), col, '●');
+          if (Number.isFinite(s.resp))  appendSym(vitalToRow(s.resp), col, '○');
+          if (Number.isFinite(s.etco2)) appendSym(vitalToRow(s.etco2), col, '⨉');
+          if (Number.isFinite(s.sys))   appendSym(vitalToRow(s.sys), col, '∨');
+          if (Number.isFinite(s.mean))  appendSym(vitalToRow(s.mean), col, '―');
+          if (Number.isFinite(s.dia))   appendSym(vitalToRow(s.dia), col, '∧');
+
+          if (slotHasAnyData(s)) {
+            const surg = [s.surgStart ? 'Start' : '', s.surgEnd ? 'End' : ''].filter(Boolean).join('/');
+            allVitalsRows.push([
+              `P${pIdx + 1}`,
+              formatClock(startMin + i * 5),
+              pIdx * 180 + i * 5,
+              Number.isFinite(s.inh) ? s.inh : null,
+              Number.isFinite(s.pulse) ? s.pulse : null,
+              Number.isFinite(s.resp) ? s.resp : null,
+              Number.isFinite(s.etco2) ? s.etco2 : null,
+              Number.isFinite(s.sys) ? s.sys : null,
+              Number.isFinite(s.mean) ? s.mean : null,
+              Number.isFinite(s.dia) ? s.dia : null,
+              surg
+            ]);
+          }
+        });
+
+        // 4. BOTTOM RECOVERY & SIGNATURES (Rows 61-64)
+        ws.getRow(61).height = 14;
+        ws.getRow(62).height = 18;
+        ws.getRow(63).height = 18;
+        ws.getRow(64).height = 20;
+
+        mergeStyle(ws, 61, 1, 61, 50, `Remark Numbers : ${g('f-remark-nums')}`, fLbl, alLeft);
+        boxBorder(ws, 61, 1, 61, 50, { top: sMed, bottom: sHair, left: sThin, right: sThin });
+
+        const recLine = `Recovery   T : ${g('f-rec-t') || '______'}   P : ${g('f-rec-p') || '______'}   R : ${g('f-rec-r') || '______'}     Extubation Time : ${g('f-extub') || '______'}     Sternal Recumbency : ${g('f-sternal') || '______'}     Standing : ${g('f-standing') || '______'}`;
+        mergeStyle(ws, 62, 1, 62, 50, recLine, fVal, alLeft);
+        boxBorder(ws, 62, 1, 62, 50, { top: sHair, bottom: sThin, left: sThin, right: sThin });
+
+        mergeStyle(ws, 63, 1, 63, 25, `Post-operative Diagnosis : ${g('f-post-dx')}`, fLbl, alLeft);
+        mergeStyle(ws, 63, 26, 63, 50, `Operation : ${g('f-final-op')}`, fLbl, alLeft);
+        boxBorder(ws, 63, 1, 63, 25, { top: sThin, bottom: sThin, left: sThin, right: sThin });
+        boxBorder(ws, 63, 26, 63, 50, { top: sThin, bottom: sThin, left: sThin, right: sThin });
+
+        mergeStyle(ws, 64, 1, 64, 10, 'Faculty / Staff Signature :', fLbl, alLeft, fillSoft);
+        mergeStyle(ws, 64, 11, 64, 31, `Surgeon / Clinician : ${g('f-sig-surg') || '____________________'}`, fVal, alLeft);
+        mergeStyle(ws, 64, 32, 64, 50, `Anesthetist : ${g('f-sig-anes') || '____________________'}`, fVal, alLeft);
+        boxBorder(ws, 64, 1, 64, 50, { top: sThin, bottom: sMed, left: sThin, right: sThin });
+      });
+
+      // Final Sheet: Styled 5min Vitals All Summary Table
+      const wsV = wb.addWorksheet('5min Vitals All', {
+        views: [{ showGridLines: true, state: 'frozen', ySplit: 1 }]
+      });
+      const vHeaders = ['Page', 'Time', 'Elapsed (min)', 'Inhalant (%)', 'Pulse (bpm)', 'Resp (rpm)', 'EtCO2 (mmHg)', 'Systolic', 'Mean (MAP)', 'Diastolic', 'Surgery'];
+      const vWidths  = [8, 10, 14, 13, 13, 12, 14, 11, 12, 11, 12];
+      vWidths.forEach((w, i) => { wsV.getColumn(i + 1).width = w; });
+
+      const hdrRow = wsV.addRow(vHeaders);
+      hdrRow.height = 22;
+      hdrRow.eachCell((cell) => {
+        cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF7C5233' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = { top: sThin, bottom: sMed, left: sThin, right: sThin };
+      });
+
+      allVitalsRows.forEach((rowVals, idx) => {
+        const r = wsV.addRow(rowVals);
+        r.height = 18;
+        r.eachCell({ includeEmpty: true }, (cell, colNum) => {
+          cell.font = { name: 'Arial', size: 9.5, color: { argb: 'FF111111' } };
+          cell.alignment = { horizontal: (colNum <= 2 || colNum === 11) ? 'center' : 'right', vertical: 'middle' };
+          if (idx % 2 === 1) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFAF6F0' } };
+          }
+          cell.border = { top: sHair, bottom: sHair, left: sHair, right: sHair };
+        });
+      });
+
+      const buf = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const p0 = appState.pages[0];
+      const petName = ((p0.inputs && p0.inputs['f-name']) || 'patient').trim();
+      const dateStr = ((p0.inputs && p0.inputs['f-date']) || 'chart').trim();
+      a.download = `Anesthesia_Record_${petName}_${dateStr}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+
+      document.getElementById('save-modal').classList.add('hidden');
+      document.getElementById('save-modal').classList.remove('flex');
+      showToast(`원본 양식 그대로 총 ${totalPages}장 시트 + 통합 바이탈 시트로 저장되었습니다.`);
+    }
+
+    function loadDemoData() {
+      const today = new Date();
+      const yy = String(today.getFullYear()).slice(-2);
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+
+      appState.pages = [makeBlankPage('16:05')];
+      appState.currentPageIdx = 0;
+      loadCurrentPageToDom();
+
+      document.getElementById('f-chart-no').value = '26-0412';
+      document.getElementById('sp-canine').checked = true;
+      document.getElementById('sp-feline').checked = false;
+      document.getElementById('sex-cm').checked = true;
+      document.getElementById('f-breed').value = 'Maltese';
+      document.getElementById('f-name').value = '보리';
+      document.getElementById('f-age').value = '12Y';
+      document.getElementById('chk-sub').checked = true;
+      document.getElementById('chk-cpr-yes').checked = true;
+
+      document.getElementById('f-date').value = `${yy}-${mm}-${dd}`;
+      document.getElementById('f-pre-dx').value = 'Pyometra / Dental calculus';
+      document.getElementById('f-prop-op').value = 'OHE & Scaling';
+      document.getElementById('f-surgeon').value = '김수의';
+      document.getElementById('f-anesthetist').value = '이테크';
+      document.getElementById('chk-pm').checked = true;
+
+      syncWeight('6.1', false);
+      document.getElementById('f-temp').value = '38.1';
+      document.getElementById('f-hr').value = '150';
+      document.getElementById('f-rr').value = '28';
+      document.getElementById('f-crt').value = '<2s';
+      document.getElementById('f-pcv').value = '44%';
+      document.getElementById('f-tp').value = '6.8';
+
+      curPage().asa = '2';
+      document.querySelectorAll('.asa-btn').forEach(b => b.classList.toggle('active', b.dataset.asa === '2'));
+
+      ['cefazolin', 'maropitant', 'butorphanol', 'midazolam', 'propofol'].forEach(k => toggleQuickDrug(k));
+
+      document.getElementById('tech-tube').checked = true;
+      document.getElementById('f-tube-size').value = '4.5';
+      document.getElementById('pos-do').checked = true;
+
+      const sampleBlocks = [
+        { fluid: '60', temp: '38.0', crt: '<2', spo2: '98', o2: '1.0' },
+        { fluid: '60', temp: '38.1', crt: '<2', spo2: '99', o2: '1.0' },
+        { fluid: '60', temp: '38.2', crt: '<2', spo2: '100', o2: '1.0' },
+        { fluid: '60', temp: '38.1', crt: '<2', spo2: '99', o2: '1.0' },
+        { fluid: '60', temp: '38.0', crt: '<2', spo2: '99', o2: '1.0' }
+      ];
+      curPage().blocks = Array.from({ length: 12 }, (_, i) => sampleBlocks[i] ? { ...sampleBlocks[i] } : makeEmptyBlock());
+
+      curPage().slots = Array.from({ length: TOTAL_SLOTS }, makeEmptySlot);
+      const demoSeries = [
+        { inh: 2.0, pulse: 150, resp: 16, etco2: 38, sys: 130, mean: 92, dia: 72 },
+        { inh: 2.0, pulse: 144, resp: 16, etco2: 39, sys: 122, mean: 86, dia: 66 },
+        { inh: 2.25, pulse: 138, resp: 15, etco2: 40, sys: 115, mean: 82, dia: 64, surgStart: true },
+        { inh: 2.0, pulse: 130, resp: 15, etco2: 41, sys: 112, mean: 78, dia: 60 },
+        { inh: 2.0, pulse: 124, resp: 14, etco2: 42, sys: 108, mean: 76, dia: 58 },
+        { inh: 1.75, pulse: 118, resp: 14, etco2: 42, sys: 104, mean: 72, dia: 55 },
+        { inh: 1.75, pulse: 112, resp: 14, etco2: 43, sys: 96,  mean: 66, dia: 50 },
+        { inh: 1.5, pulse: 108, resp: 15, etco2: 41, sys: 92,  mean: 64, dia: 48 },
+        { inh: 1.5, pulse: 110, resp: 15, etco2: 40, sys: 98,  mean: 68, dia: 52 },
+        { inh: 1.5, pulse: 114, resp: 16, etco2: 39, sys: 102, mean: 72, dia: 56 },
+        { inh: 1.5, pulse: 116, resp: 16, etco2: 39, sys: 106, mean: 75, dia: 60 },
+        { inh: 1.5, pulse: 118, resp: 16, etco2: 38, sys: 108, mean: 76, dia: 60 },
+        { inh: 1.25, pulse: 120, resp: 18, etco2: 37, sys: 110, mean: 78, dia: 62 },
+        { inh: 1.0, pulse: 122, resp: 18, etco2: 36, sys: 112, mean: 80, dia: 64, surgEnd: true },
+        { inh: 0.5, pulse: 126, resp: 20, etco2: 35, sys: 115, mean: 82, dia: 66 }
+      ];
+      demoSeries.forEach((d, i) => { curPage().slots[i] = { ...curPage().slots[i], ...d }; });
+
+      document.getElementById('f-total-fluid-1').value = 'Hartmann 60 mL/hr';
+      document.getElementById('f-total-fluid-2').value = 'Total 75 mL';
+      document.getElementById('f-total-fluid-3').value = '';
+      document.getElementById('f-total-med-1').value = 'Ephedrine 0.9 mL IV';
+      document.getElementById('f-total-med-2').value = 'ISO 1.5–2.0%';
+      document.getElementById('f-remarks').value = '16:15 수술 시작\n16:35 MAP 64 → Ephedrine 0.9mL IV\n17:10 수술 종료, 회복 양호';
+      document.getElementById('f-rec-t').value = '37.9';
+      document.getElementById('f-rec-p').value = '132';
+      document.getElementById('f-rec-r').value = '22';
+      document.getElementById('f-extub').value = '17:25';
+
+      syncDomToCurrentPage();
+      appState.selectedSlot = 15;
+      updateDrugButtonStates();
+      renderPageTabs();
+      renderAll();
+      showToast('예시 마취 차트가 채워졌습니다. 상단 [+ 다음 장 추가]로 2장·3장도 이어서 쓸 수 있습니다.');
+    }
+
+    function clearAll() {
+      appState.pages = [makeBlankPage('16:05')];
+      appState.currentPageIdx = 0;
+      appState.selectedSlot = 0;
+      loadCurrentPageToDom();
+      showToast('차트가 초기화되었습니다.');
+    }
+
+    function renderAll() {
+      renderTopMonitorGrid();
+      renderGraphSvg();
+      renderSlotDropdown();
+      loadSlotIntoEditor();
+    }
+
+    // ── Direct Drag-to-Adjust on SVG Vitals Graph ──
+    const graphSvg = document.getElementById('graph-svg');
+    const dragTooltip = document.getElementById('drag-tooltip');
+
+    graphSvg.addEventListener('pointerdown', (e) => {
+      const handle = e.target.closest('.drag-handle');
+      if (handle) {
+        e.preventDefault();
+        const slotIdx = parseInt(handle.dataset.slot, 10);
+        const metric = handle.dataset.metric;
+        appState.selectedSlot = slotIdx;
+        dragState = { slotIdx, metric };
+        try { graphSvg.setPointerCapture(e.pointerId); } catch (err) {}
+        renderSlotDropdown();
+        loadSlotIntoEditor();
+        dragTooltip.classList.remove('hidden');
+        dragTooltip.style.left = `${e.clientX + 12}px`;
+        dragTooltip.style.top = `${e.clientY - 28}px`;
+        dragTooltip.textContent = `${METRIC_LABELS[metric]}: ${curPage().slots[slotIdx][metric]}`;
+        return;
+      }
+
+      const rect = graphSvg.getBoundingClientRect();
+      const relX = e.clientX - rect.left;
+      appState.selectedSlot = Math.min(TOTAL_SLOTS - 1, Math.max(0, Math.floor((relX / rect.width) * TOTAL_SLOTS)));
+      renderGraphSvg();
+      renderSlotDropdown();
+      loadSlotIntoEditor();
+    });
+
+    graphSvg.addEventListener('pointermove', (e) => {
+      if (!dragState) return;
+      e.preventDefault();
+      const rect = graphSvg.getBoundingClientRect();
+      const svgY = ((e.clientY - rect.top) / rect.height) * TOTAL_H;
+      const { slotIdx, metric } = dragState;
+      const newVal = metric === 'inh' ? yToInhVal(svgY) : yToVitalVal(svgY);
+      curPage().slots[slotIdx][metric] = newVal;
+
+      renderGraphSvg();
+      const inputMap = { inh: 'v-inh', pulse: 'v-pulse', resp: 'v-resp', etco2: 'v-etco2', sys: 'v-sys', mean: 'v-mean', dia: 'v-dia' };
+      document.getElementById(inputMap[metric]).value = newVal;
+
+      dragTooltip.style.left = `${e.clientX + 12}px`;
+      dragTooltip.style.top = `${e.clientY - 28}px`;
+      dragTooltip.textContent = `${METRIC_LABELS[metric]}: ${newVal}${metric === 'inh' ? '%' : ''}`;
+    });
+
+    function endDrag(e) {
+      if (!dragState) return;
+      const { metric, slotIdx } = dragState;
+      const finalVal = curPage().slots[slotIdx][metric];
+      dragState = null;
+      dragTooltip.classList.add('hidden');
+      try { if (e && e.pointerId !== undefined) graphSvg.releasePointerCapture(e.pointerId); } catch (err) {}
+      loadSlotIntoEditor();
+      showToast(`${METRIC_LABELS[metric]} → ${finalVal}${metric === 'inh' ? '%' : ''} 변경됨`);
+    }
+    graphSvg.addEventListener('pointerup', endDrag);
+    graphSvg.addEventListener('pointercancel', endDrag);
+
+    // ── Event Listeners ──
+    document.getElementById('page-tabs-wrap').addEventListener('click', (e) => {
+      const btn = e.target.closest('.page-tab-btn');
+      if (!btn) return;
+      switchToPage(parseInt(btn.dataset.pageIdx, 10));
+    });
+    document.getElementById('btn-add-page').addEventListener('click', addNextPage);
+    document.getElementById('btn-del-page').addEventListener('click', deleteCurrentPage);
+
+    document.getElementById('ctrl-start-time').addEventListener('input', (e) => {
+      curPage().startTime = e.target.value || '16:00';
+      renderPageTabs();
+      renderTopMonitorGrid();
+      renderSlotDropdown();
+      loadSlotIntoEditor();
+    });
+
+    document.getElementById('ctrl-weight').addEventListener('input', (e) => syncWeight(e.target.value));
+    document.getElementById('f-wt').addEventListener('input', (e) => syncWeight(e.target.value));
+
+    document.querySelectorAll('.quick-drug-btn').forEach(btn => {
+      btn.addEventListener('click', () => toggleQuickDrug(btn.dataset.quickDrug));
+    });
+
+    document.getElementById('a4-sheet').addEventListener('input', (e) => {
+      if (e.target.classList.contains('med-name-input')) updateDrugButtonStates();
+      syncDomToCurrentPage();
+    });
+    document.getElementById('a4-sheet').addEventListener('change', syncDomToCurrentPage);
+
+    document.querySelectorAll('.asa-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        curPage().asa = curPage().asa === btn.dataset.asa ? null : btn.dataset.asa;
+        document.querySelectorAll('.asa-btn').forEach(b => b.classList.toggle('active', b.dataset.asa === curPage().asa));
+      });
+    });
+
+    document.getElementById('ctrl-slot').addEventListener('change', (e) => {
+      appState.selectedSlot = parseInt(e.target.value, 10) || 0;
+      renderGraphSvg();
+      renderSlotDropdown();
+      loadSlotIntoEditor();
+    });
+
+    document.getElementById('btn-slot-prev').addEventListener('click', () => {
+      appState.selectedSlot = Math.max(0, appState.selectedSlot - 1);
+      renderGraphSvg();
+      renderSlotDropdown();
+      loadSlotIntoEditor();
+    });
+
+    document.getElementById('btn-slot-next').addEventListener('click', () => {
+      appState.selectedSlot = Math.min(TOTAL_SLOTS - 1, appState.selectedSlot + 1);
+      renderGraphSvg();
+      renderSlotDropdown();
+      loadSlotIntoEditor();
+    });
+
+    document.getElementById('top-monitor-grid').addEventListener('input', (e) => {
+      const inp = e.target.closest('.block-input');
+      if (!inp) return;
+      curPage().blocks[parseInt(inp.dataset.block, 10)][inp.dataset.bkey] = inp.value;
+    });
+
+    document.getElementById('btn-plot-slot').addEventListener('click', () => {
+      const parseOpt = (id, maxVal) => {
+        let v = parseFloat(document.getElementById(id).value);
+        if (!Number.isFinite(v)) return null;
+        if (maxVal && v > maxVal) v = maxVal;
+        return v;
+      };
+      const p = curPage();
+      const i = appState.selectedSlot;
+      p.slots[i] = {
+        inh: parseOpt('v-inh', 3.5),
+        pulse: parseOpt('v-pulse', 300),
+        resp: parseOpt('v-resp', 150),
+        etco2: parseOpt('v-etco2', 100),
+        sys: parseOpt('v-sys', 250),
+        mean: parseOpt('v-mean', 220),
+        dia: parseOpt('v-dia', 200),
+        surgStart: document.getElementById('v-surg-start').checked,
+        surgEnd: document.getElementById('v-surg-end').checked
+      };
+
+      const bi = Math.floor(i / 3);
+      const fl = document.getElementById('v-fluid').value.trim();
+      const tp = document.getElementById('v-temp').value.trim();
+      const cr = document.getElementById('v-crt').value.trim();
+      const sp = document.getElementById('v-spo2').value.trim();
+      const o2 = document.getElementById('v-o2').value.trim();
+      if (fl) p.blocks[bi].fluid = fl;
+      if (tp) p.blocks[bi].temp = tp;
+      if (cr) p.blocks[bi].crt = cr;
+      if (sp) p.blocks[bi].spo2 = sp;
+      if (o2) p.blocks[bi].o2 = o2;
+
+      if (appState.selectedSlot < TOTAL_SLOTS - 1) {
+        appState.selectedSlot += 1;
+        renderAll();
+        showToast('기록 완료! 다음 5분 칸에 직전 값이 유지됩니다.');
+      } else {
+        renderAll();
+        showToast('3시간 마지막 칸입니다. 상단 [+ 다음 장 추가]를 눌러 이어서 기록하세요.');
+      }
+    });
+
+    document.getElementById('btn-del-slot').addEventListener('click', () => {
+      curPage().slots[appState.selectedSlot] = makeEmptySlot();
+      renderAll();
+      showToast('선택된 5분 칸의 바이탈을 삭제했습니다.');
+    });
+
+    // Save Modal
+    const saveModal = document.getElementById('save-modal');
+    document.getElementById('btn-save-menu').addEventListener('click', () => {
+      syncDomToCurrentPage();
+      const pet = document.getElementById('f-name').value.trim();
+      const op = document.getElementById('f-prop-op').value.trim();
+      document.getElementById('preset-name-input').value = [pet, op].filter(Boolean).join(' - ') || '마취 차트 프리셋';
+      document.getElementById('excel-page-desc').textContent = `현재 작성된 총 ${appState.pages.length}장을 각 시트(Record P1~P${appState.pages.length}) + 통합 바이탈 시트로 저장합니다.`;
+      renderPresetList();
+      saveModal.classList.remove('hidden');
+      saveModal.classList.add('flex');
+    });
+
+    document.getElementById('btn-close-save').addEventListener('click', () => {
+      saveModal.classList.add('hidden');
+      saveModal.classList.remove('flex');
+    });
+    saveModal.addEventListener('click', (e) => {
+      if (e.target === saveModal) {
+        saveModal.classList.add('hidden');
+        saveModal.classList.remove('flex');
+      }
+    });
+
+    document.getElementById('btn-save-preset').addEventListener('click', () => {
+      const name = document.getElementById('preset-name-input').value.trim() || '마취 차트 프리셋';
+      const list = getPresets();
+      const now = new Date();
+      const savedAt = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      list.unshift({ name, savedAt, data: collectAllPagesSnapshot() });
+      savePresets(list.slice(0, 30));
+      renderPresetList();
+      showToast(`프리셋 "${name}" (${appState.pages.length}장)이 저장되었습니다.`);
+    });
+
+    document.getElementById('preset-list').addEventListener('click', (e) => {
+      const loadBtn = e.target.closest('.preset-load-btn');
+      if (loadBtn) {
+        const idx = parseInt(loadBtn.dataset.loadPreset, 10);
+        const list = getPresets();
+        if (list[idx]) {
+          applyAllPagesSnapshot(list[idx].data);
+          saveModal.classList.add('hidden');
+          saveModal.classList.remove('flex');
+          showToast(`프리셋 "${list[idx].name}"을 불러왔습니다.`);
+        }
+        return;
+      }
+      const delBtn = e.target.closest('.preset-del-btn');
+      if (delBtn) {
+        const idx = parseInt(delBtn.dataset.delPreset, 10);
+        const list = getPresets();
+        list.splice(idx, 1);
+        savePresets(list);
+        renderPresetList();
+        showToast('프리셋이 삭제되었습니다.');
+      }
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const snap = collectAllPagesSnapshot();
+      const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const pet = ((snap.pages[0].inputs && snap.pages[0].inputs['f-name']) || 'chart').trim();
+      a.download = `anesthesia_preset_${pet}_${snap.pages.length}p.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('JSON 프리셋 파일이 다운로드되었습니다.');
+    });
+
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          applyAllPagesSnapshot(JSON.parse(reader.result));
+          saveModal.classList.add('hidden');
+          saveModal.classList.remove('flex');
+          showToast('JSON 프리셋을 불러왔습니다.');
+        } catch (err) {
+          showToast('올바른 JSON 프리셋 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-export-xlsx').addEventListener('click', exportToExcel);
+    document.getElementById('btn-demo').addEventListener('click', loadDemoData);
+    document.getElementById('btn-clear').addEventListener('click', clearAll);
+
+    // Build all pages into #print-all-pages before printing (handles both button click & Ctrl+P!)
+    window.addEventListener('beforeprint', buildAllPagesForPrint);
+    document.getElementById('btn-print').addEventListener('click', () => {
+      buildAllPagesForPrint();
+      window.print();
+    });
+
+    // ── PWA Install Logic ──
+    let deferredInstallPrompt = null;
+
+    function setInstallTab(os) {
+      const tabIos = document.getElementById('tab-ios');
+      const tabAnd = document.getElementById('tab-android');
+      const guideIos = document.getElementById('guide-ios');
+      const guideAnd = document.getElementById('guide-android');
+      const activeCls = 'py-1.5 rounded-md text-xs font-bold transition cursor-pointer bg-[#FFFDF9] text-[#6B4423] shadow-xs';
+      const inactiveCls = 'py-1.5 rounded-md text-xs font-bold transition cursor-pointer text-[#6B5647]';
+      if (os === 'android') {
+        tabAnd.className = activeCls; tabIos.className = inactiveCls;
+        guideAnd.classList.remove('hidden'); guideIos.classList.add('hidden');
+      } else {
+        tabIos.className = activeCls; tabAnd.className = inactiveCls;
+        guideIos.classList.remove('hidden'); guideAnd.classList.add('hidden');
+      }
+    }
+
+    function openInstallModal() {
+      const isAndroid = /Android/i.test(navigator.userAgent || '');
+      setInstallTab(isAndroid ? 'android' : 'ios');
+      document.getElementById('native-install-box').classList.toggle('hidden', !deferredInstallPrompt);
+      const m = document.getElementById('install-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeInstallModal() {
+      const m = document.getElementById('install-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('native-install-box').classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      closeInstallModal();
+      document.getElementById('btn-install').classList.add('hidden');
+      showToast('홈 화면에 앱이 설치되었습니다.');
+    });
+
+    document.getElementById('btn-install').addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            deferredInstallPrompt = null;
+            showToast('홈 화면에 앱을 추가하고 있습니다.');
+            return;
+          }
+        } catch (err) {}
+      }
+      openInstallModal();
+    });
+
+    document.getElementById('btn-native-install').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      try {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        closeInstallModal();
+      } catch (err) {}
+    });
+
+    document.getElementById('btn-close-install').addEventListener('click', closeInstallModal);
+    document.getElementById('install-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'install-modal') closeInstallModal();
+    });
+    document.getElementById('tab-ios').addEventListener('click', () => setInstallTab('ios'));
+    document.getElementById('tab-android').addEventListener('click', () => setInstallTab('android'));
+
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+      document.getElementById('btn-install').classList.add('hidden');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+    }
+    buildMedRows();
+    document.getElementById('vitals-y-axis').innerHTML = buildVitalsYAxisHtml();
+    loadDemoData();
+  </script>
+</body>
+</html>
