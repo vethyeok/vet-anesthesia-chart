@@ -425,6 +425,56 @@
       border-color: #7C5233;
     }
 
+    /* High-contrast Toast & Drag Tooltip (fixes Tailwind v3 invalid /92 /94 opacity) */
+    .glass-toast {
+      background: rgba(44, 28, 18, 0.94);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      backdrop-filter: blur(14px) saturate(150%);
+      color: #FFFDF9;
+      border: 1px solid rgba(166, 118, 78, 0.55);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 240, 224, 0.22),
+        0 12px 28px -6px rgba(24, 14, 8, 0.45);
+    }
+
+    /* Compact Liquid Glass Floating Capsule (Chart Zoom Bar) */
+    .glass-zoom-capsule {
+      background: var(--glass-panel-bg);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--glass-panel-border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -1px 0 rgba(92, 58, 33, 0.06),
+        0 10px 26px -8px rgba(74, 50, 34, 0.16);
+    }
+    @media (prefers-color-scheme: dark) {
+      .glass-zoom-capsule {
+        box-shadow:
+          inset 0 1px 0 rgba(255, 242, 226, 0.16),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+          0 12px 28px -8px rgba(0, 0, 0, 0.55);
+      }
+    }
+    .glass-zoom-seg-active {
+      background: linear-gradient(180deg, #8A5D3B 0%, #7C5233 52%, #654026 100%);
+      color: #FFFDF9;
+      border: 1px solid rgba(101, 64, 38, 0.55);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        0 4px 12px -2px rgba(101, 64, 38, 0.40);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .glass-zoom-seg-idle {
+      background: transparent;
+      color: var(--glass-pill-text);
+      border: 1px solid transparent;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .glass-zoom-seg-idle:hover {
+      background: var(--glass-pill-bg);
+    }
+
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -646,12 +696,12 @@
 </head>
 <body class="min-h-screen" data-mobile-tab="patient">
   <!-- Toast -->
-  <div id="toast" class="no-print fixed bottom-20 left-4 right-4 xl:left-auto xl:bottom-5 xl:right-5 z-50 hidden items-center justify-center xl:justify-start gap-2 rounded-xl bg-[#2E1E14]/92 backdrop-blur-md text-[#FFFDF9] px-4 py-3 text-sm font-bold shadow-xl border border-[#8A5D3B]/45">
+  <div id="toast" class="no-print fixed bottom-20 left-4 right-4 xl:left-auto xl:bottom-5 xl:right-5 z-50 hidden items-center justify-center xl:justify-start gap-2 rounded-2xl glass-toast px-4 py-3 text-sm font-bold">
     <span id="toast-msg">저장되었습니다.</span>
   </div>
 
   <!-- Live Drag Tooltip -->
-  <div id="drag-tooltip" class="no-print fixed z-50 hidden pointer-events-none rounded-lg bg-[#2A1B12]/94 backdrop-blur-md text-[#FFFDF9] px-3 py-1.5 text-sm font-extrabold shadow-xl border border-[#8A5D3B]/60 tabular-nums"></div>
+  <div id="drag-tooltip" class="no-print fixed z-50 hidden pointer-events-none rounded-xl glass-toast px-3.5 py-1.5 text-sm font-extrabold tabular-nums"></div>
 
   <!-- Top Control Bar (Hidden on Print) -->
   <header class="no-print sticky top-0 z-30 glass-header">
@@ -1036,16 +1086,17 @@
 
     <!-- RIGHT: ACTIVE EDITABLE A4 ANESTHESIA RECORD (Tab 3 on mobile) -->
     <div id="pane-chart" class="w-full min-w-0 flex flex-col items-stretch xl:items-center">
-      <!-- Chart Zoom & Tip Bar (Mobile + Desktop) -->
-      <div id="chart-zoom-bar" class="no-print w-full max-w-[960px] mb-3 rounded-2xl glass-panel p-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="hidden sm:inline text-xs font-extrabold glass-text-secondary mr-1">차트 배율</span>
-          <button type="button" data-zoom="fit" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold cursor-pointer glass-btn-primary whitespace-nowrap">화면 맞춤</button>
-          <button type="button" data-zoom="1" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold cursor-pointer glass-pill-idle whitespace-nowrap">100%</button>
-          <button type="button" data-zoom="1.25" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold cursor-pointer glass-pill-idle whitespace-nowrap">125%</button>
-          <button type="button" data-zoom="1.5" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold cursor-pointer glass-pill-idle whitespace-nowrap">150%</button>
+      <!-- Chart Zoom & Tip Bar (Compact Liquid Glass Floating Capsule) -->
+      <div id="chart-zoom-bar" class="no-print w-full mb-3 flex flex-wrap items-center justify-center gap-2">
+        <div class="glass-zoom-capsule inline-flex items-center p-1 rounded-full gap-0.5">
+          <button type="button" data-zoom="fit" class="chart-zoom-btn min-h-[34px] px-3.5 rounded-full text-xs font-extrabold cursor-pointer glass-zoom-seg-active whitespace-nowrap">화면 맞춤</button>
+          <button type="button" data-zoom="1" class="chart-zoom-btn min-h-[34px] px-3.5 rounded-full text-xs font-extrabold cursor-pointer glass-zoom-seg-idle whitespace-nowrap">100%</button>
+          <button type="button" data-zoom="1.25" class="chart-zoom-btn min-h-[34px] px-3.5 rounded-full text-xs font-extrabold cursor-pointer glass-zoom-seg-idle whitespace-nowrap">125%</button>
+          <button type="button" data-zoom="1.5" class="chart-zoom-btn min-h-[34px] px-3.5 rounded-full text-xs font-extrabold cursor-pointer glass-zoom-seg-idle whitespace-nowrap">150%</button>
         </div>
-        <span class="text-[11px] font-bold glass-text-muted">그래프 기호 위아래 드래그로 수치 조절</span>
+        <span class="glass-zoom-capsule inline-flex items-center gap-1.5 px-3.5 min-h-[42px] rounded-full text-[11px] font-bold glass-text-muted whitespace-nowrap">
+          <span class="glass-text-accent">↕</span> 드래그로 수치 조절
+        </span>
       </div>
 
       <div id="chart-scroll-container" class="w-full overflow-x-auto pb-2">
@@ -3583,8 +3634,8 @@
 
       document.querySelectorAll('.chart-zoom-btn').forEach(btn => {
         const active = btn.dataset.zoom === String(mode);
-        btn.className = `chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap ${
-          active ? 'glass-btn-primary' : 'glass-pill-idle'
+        btn.className = `chart-zoom-btn min-h-[34px] px-3.5 rounded-full text-xs font-extrabold cursor-pointer whitespace-nowrap ${
+          active ? 'glass-zoom-seg-active' : 'glass-zoom-seg-idle'
         }`;
       });
 
