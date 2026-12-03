@@ -97,104 +97,107 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.92),
         0 24px 56px -12px rgba(44, 33, 27, 0.26);
 
-      --glass-nav-bg: rgba(255, 253, 249, 0.76);
-      --glass-nav-border: rgba(255, 255, 255, 0.72);
-      --glass-nav-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 -6px 24px rgba(74, 50, 34, 0.08);
-      --glass-nav-active-bg: rgba(239, 227, 212, 0.78);
-      --glass-nav-active-text: #5C3A21;
+      --glass-nav-bg: rgba(255, 253, 249, 0.84);
+      --glass-nav-border: rgba(255, 255, 255, 0.88);
+      --glass-nav-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        0 12px 32px -6px rgba(74, 50, 34, 0.18),
+        0 2px 8px rgba(74, 50, 34, 0.06);
+      --glass-nav-active-bg: rgba(235, 223, 208, 0.88);
+      --glass-nav-active-text: #7C5233;
 
-      --glass-dropdown-bg: rgba(255, 253, 249, 0.90);
+      --glass-dropdown-bg: rgba(255, 253, 249, 0.92);
       --glass-divider: rgba(222, 203, 183, 0.55);
       --sheet-shadow: 0 14px 36px rgba(44, 33, 27, 0.14);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg-canvas:
-          radial-gradient(860px 620px at 12% 4%, rgba(124, 82, 51, 0.28) 0%, rgba(124, 82, 51, 0) 60%),
-          radial-gradient(760px 580px at 88% 18%, rgba(180, 83, 60, 0.15) 0%, rgba(180, 83, 60, 0) 58%),
-          radial-gradient(820px 640px at 48% 96%, rgba(166, 112, 34, 0.14) 0%, rgba(166, 112, 34, 0) 62%),
-          linear-gradient(155deg, #1A1512 0%, #221B16 52%, #2B211A 100%);
-        --text-primary: #F5EDE3;
-        --text-heading: #FAF3EA;
-        --text-secondary: #DECDBE;
-        --text-muted: #B8A38F;
-        --text-accent: #E2B489;
+    :root.dark-theme {
+      --bg-canvas:
+        radial-gradient(860px 620px at 12% 4%, rgba(124, 82, 51, 0.28) 0%, rgba(124, 82, 51, 0) 60%),
+        radial-gradient(760px 580px at 88% 18%, rgba(180, 83, 60, 0.15) 0%, rgba(180, 83, 60, 0) 58%),
+        radial-gradient(820px 640px at 48% 96%, rgba(166, 112, 34, 0.14) 0%, rgba(166, 112, 34, 0) 62%),
+        linear-gradient(155deg, #1A1512 0%, #221B16 52%, #2B211A 100%);
+      --text-primary: #F5EDE3;
+      --text-heading: #FAF3EA;
+      --text-secondary: #DECDBE;
+      --text-muted: #B8A38F;
+      --text-accent: #E2B489;
 
-        --glass-header-bg: rgba(28, 22, 18, 0.76);
-        --glass-header-border: rgba(255, 236, 214, 0.12);
-        --glass-header-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
-        --glass-subbar-bg: rgba(38, 30, 24, 0.60);
-        --glass-subbar-border: rgba(255, 236, 214, 0.09);
+      --glass-header-bg: rgba(28, 22, 18, 0.76);
+      --glass-header-border: rgba(255, 236, 214, 0.12);
+      --glass-header-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+      --glass-subbar-bg: rgba(38, 30, 24, 0.60);
+      --glass-subbar-border: rgba(255, 236, 214, 0.09);
 
-        --glass-panel-bg: rgba(40, 31, 25, 0.68);
-        --glass-panel-border: rgba(222, 195, 168, 0.16);
-        --glass-panel-shadow:
-          inset 0 1px 0 rgba(255, 242, 226, 0.12),
-          inset 1px 0 0 rgba(255, 242, 226, 0.06),
-          0 14px 36px -10px rgba(0, 0, 0, 0.52);
+      --glass-panel-bg: rgba(40, 31, 25, 0.68);
+      --glass-panel-border: rgba(222, 195, 168, 0.16);
+      --glass-panel-shadow:
+        inset 0 1px 0 rgba(255, 242, 226, 0.12),
+        inset 1px 0 0 rgba(255, 242, 226, 0.06),
+        0 14px 36px -10px rgba(0, 0, 0, 0.52);
 
-        --glass-subpanel-bg: rgba(26, 20, 16, 0.58);
-        --glass-subpanel-border: rgba(222, 195, 168, 0.14);
-        --glass-subpanel-shadow: inset 0 1px 0 rgba(255, 242, 226, 0.07);
+      --glass-subpanel-bg: rgba(26, 20, 16, 0.58);
+      --glass-subpanel-border: rgba(222, 195, 168, 0.14);
+      --glass-subpanel-shadow: inset 0 1px 0 rgba(255, 242, 226, 0.07);
 
-        --glass-input-bg: rgba(22, 17, 14, 0.78);
-        --glass-input-focus-bg: rgba(30, 24, 19, 0.94);
-        --glass-input-border: rgba(218, 189, 160, 0.24);
-        --glass-input-text: #FAF3EA;
-        --glass-input-placeholder: #8C7766;
+      --glass-input-bg: rgba(22, 17, 14, 0.78);
+      --glass-input-focus-bg: rgba(30, 24, 19, 0.94);
+      --glass-input-border: rgba(218, 189, 160, 0.24);
+      --glass-input-text: #FAF3EA;
+      --glass-input-placeholder: #8C7766;
 
-        --glass-pill-bg: rgba(56, 44, 36, 0.62);
-        --glass-pill-hover-bg: rgba(74, 58, 47, 0.80);
-        --glass-pill-border: rgba(222, 195, 168, 0.18);
-        --glass-pill-text: #F0E3D5;
-        --glass-pill-shadow: inset 0 1px 0 rgba(255, 242, 226, 0.10), 0 2px 8px rgba(0, 0, 0, 0.28);
+      --glass-pill-bg: rgba(56, 44, 36, 0.62);
+      --glass-pill-hover-bg: rgba(74, 58, 47, 0.80);
+      --glass-pill-border: rgba(222, 195, 168, 0.18);
+      --glass-pill-text: #F0E3D5;
+      --glass-pill-shadow: inset 0 1px 0 rgba(255, 242, 226, 0.10), 0 2px 8px rgba(0, 0, 0, 0.28);
 
-        --glass-pill-ind-bg: rgba(92, 62, 41, 0.42);
-        --glass-pill-ind-hover-bg: rgba(112, 76, 50, 0.60);
-        --glass-pill-ind-border: rgba(216, 178, 140, 0.24);
-        --glass-pill-ind-text: #F5E5D3;
+      --glass-pill-ind-bg: rgba(92, 62, 41, 0.42);
+      --glass-pill-ind-hover-bg: rgba(112, 76, 50, 0.60);
+      --glass-pill-ind-border: rgba(216, 178, 140, 0.24);
+      --glass-pill-ind-text: #F5E5D3;
 
-        --glass-recorded-bg: rgba(124, 82, 51, 0.30);
-        --glass-recorded-border: rgba(216, 178, 140, 0.28);
-        --glass-recorded-text: #F5E8D9;
+      --glass-recorded-bg: rgba(124, 82, 51, 0.30);
+      --glass-recorded-border: rgba(216, 178, 140, 0.28);
+      --glass-recorded-text: #F5E8D9;
 
-        --glass-badge-bg: rgba(124, 82, 51, 0.32);
-        --glass-badge-text: #F0D9C2;
+      --glass-badge-bg: rgba(124, 82, 51, 0.32);
+      --glass-badge-text: #F0D9C2;
 
-        --glass-danger-bg: rgba(164, 66, 50, 0.22);
-        --glass-danger-hover-bg: rgba(164, 66, 50, 0.36);
-        --glass-danger-border: rgba(232, 134, 118, 0.34);
-        --glass-danger-text: #F6AEA2;
+      --glass-danger-bg: rgba(164, 66, 50, 0.22);
+      --glass-danger-hover-bg: rgba(164, 66, 50, 0.36);
+      --glass-danger-border: rgba(232, 134, 118, 0.34);
+      --glass-danger-text: #F6AEA2;
 
-        --glass-safe-bg: rgba(90, 125, 86, 0.20);
-        --glass-safe-hover-bg: rgba(90, 125, 86, 0.32);
-        --glass-safe-border: rgba(138, 180, 133, 0.30);
-        --glass-safe-text: #CDE6CA;
-        --glass-safe-sub: #A5C6A1;
+      --glass-safe-bg: rgba(90, 125, 86, 0.20);
+      --glass-safe-hover-bg: rgba(90, 125, 86, 0.32);
+      --glass-safe-border: rgba(138, 180, 133, 0.30);
+      --glass-safe-text: #CDE6CA;
+      --glass-safe-sub: #A5C6A1;
 
-        --glass-pdf-bg: rgba(180, 83, 60, 0.20);
-        --glass-pdf-hover-bg: rgba(180, 83, 60, 0.32);
-        --glass-pdf-border: rgba(224, 132, 110, 0.30);
+      --glass-pdf-bg: rgba(180, 83, 60, 0.20);
+      --glass-pdf-hover-bg: rgba(180, 83, 60, 0.32);
+      --glass-pdf-border: rgba(224, 132, 110, 0.30);
 
-        --glass-modal-backdrop: rgba(10, 8, 6, 0.64);
-        --glass-modal-bg: rgba(34, 27, 22, 0.90);
-        --glass-modal-header-bg: rgba(46, 36, 29, 0.78);
-        --glass-modal-border: rgba(255, 240, 224, 0.14);
-        --glass-modal-shadow:
-          inset 0 1px 0 rgba(255, 242, 226, 0.12),
-          0 28px 64px -12px rgba(0, 0, 0, 0.70);
+      --glass-modal-backdrop: rgba(10, 8, 6, 0.64);
+      --glass-modal-bg: rgba(34, 27, 22, 0.90);
+      --glass-modal-header-bg: rgba(46, 36, 29, 0.78);
+      --glass-modal-border: rgba(255, 240, 224, 0.14);
+      --glass-modal-shadow:
+        inset 0 1px 0 rgba(255, 242, 226, 0.12),
+        0 28px 64px -12px rgba(0, 0, 0, 0.70);
 
-        --glass-nav-bg: rgba(28, 22, 18, 0.82);
-        --glass-nav-border: rgba(255, 236, 214, 0.12);
-        --glass-nav-shadow: inset 0 1px 0 rgba(255, 242, 226, 0.10), 0 -8px 28px rgba(0, 0, 0, 0.50);
-        --glass-nav-active-bg: rgba(124, 82, 51, 0.34);
-        --glass-nav-active-text: #FAF0E4;
+      --glass-nav-bg: rgba(36, 28, 23, 0.84);
+      --glass-nav-border: rgba(255, 236, 214, 0.16);
+      --glass-nav-shadow:
+        inset 0 1px 0 rgba(255, 242, 226, 0.14),
+        0 14px 36px -6px rgba(0, 0, 0, 0.62);
+      --glass-nav-active-bg: rgba(124, 82, 51, 0.42);
+      --glass-nav-active-text: #FAF0E4;
 
-        --glass-dropdown-bg: rgba(36, 28, 23, 0.92);
-        --glass-divider: rgba(222, 195, 168, 0.14);
-        --sheet-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
-      }
+      --glass-dropdown-bg: rgba(36, 28, 23, 0.94);
+      --glass-divider: rgba(222, 195, 168, 0.14);
+      --sheet-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
     }
 
     body {
@@ -261,9 +264,9 @@
 
     .glass-nav {
       background: var(--glass-nav-bg);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
-      backdrop-filter: blur(20px) saturate(160%);
-      border-top: 1px solid var(--glass-nav-border);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--glass-nav-border);
       box-shadow: var(--glass-nav-shadow);
     }
 
@@ -448,13 +451,11 @@
         inset 0 -1px 0 rgba(92, 58, 33, 0.06),
         0 10px 26px -8px rgba(74, 50, 34, 0.16);
     }
-    @media (prefers-color-scheme: dark) {
-      .glass-zoom-capsule {
-        box-shadow:
-          inset 0 1px 0 rgba(255, 242, 226, 0.16),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-          0 12px 28px -8px rgba(0, 0, 0, 0.55);
-      }
+    :root.dark-theme .glass-zoom-capsule {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 242, 226, 0.16),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+        0 12px 28px -8px rgba(0, 0, 0, 0.55);
     }
     .glass-zoom-seg-active {
       background: linear-gradient(180deg, #8A5D3B 0%, #7C5233 52%, #654026 100%);
@@ -622,7 +623,7 @@
     /* Mobile tab visibility (< 1280px). Desktop (xl: >= 1280px) always shows workspace side-by-side */
     @media (max-width: 1279px) {
       body {
-        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
       }
       body[data-mobile-tab="vitals"] #pane-patient,
       body[data-mobile-tab="vitals"] #pane-chart {
@@ -641,10 +642,14 @@
         padding-top: 12px;
         padding-bottom: 16px;
       }
+      #toast {
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        bottom: auto;
+      }
     }
 
     #mobile-bottom-nav {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     }
 
     #print-all-pages {
@@ -695,13 +700,13 @@
   </style>
 </head>
 <body class="min-h-screen" data-mobile-tab="patient">
-  <!-- Toast -->
-  <div id="toast" class="no-print fixed bottom-20 left-4 right-4 xl:left-auto xl:bottom-5 xl:right-5 z-50 hidden items-center justify-center xl:justify-start gap-2 rounded-2xl glass-toast px-4 py-3 text-sm font-bold">
+  <!-- Toast (Top on mobile, bottom-right on desktop) -->
+  <div id="toast" class="no-print fixed left-4 right-4 xl:left-auto xl:bottom-5 xl:right-5 z-[60] hidden items-center justify-center xl:justify-start gap-2 rounded-2xl glass-toast px-4 py-3 text-sm font-bold">
     <span id="toast-msg">저장되었습니다.</span>
   </div>
 
   <!-- Live Drag Tooltip -->
-  <div id="drag-tooltip" class="no-print fixed z-50 hidden pointer-events-none rounded-xl glass-toast px-3.5 py-1.5 text-sm font-extrabold tabular-nums"></div>
+  <div id="drag-tooltip" class="no-print fixed z-[60] hidden pointer-events-none rounded-xl glass-toast px-3.5 py-1.5 text-sm font-extrabold tabular-nums"></div>
 
   <!-- Top Control Bar (Hidden on Print) -->
   <header class="no-print sticky top-0 z-30 glass-header">
@@ -748,25 +753,38 @@
           <span class="sm:hidden">인쇄</span>
         </button>
 
-        <!-- Mobile Overflow Menu Button (< md) -->
-        <button id="btn-mobile-more" type="button" aria-label="더보기 메뉴" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-[38px] h-[38px] rounded-xl glass-pill-idle cursor-pointer">
+        <!-- More Menu Button (3 dots: Theme + Mobile quick actions) -->
+        <button id="btn-mobile-more" type="button" aria-label="더보기 메뉴" aria-expanded="false" class="inline-flex items-center justify-center w-[38px] h-[38px] rounded-xl glass-pill-idle cursor-pointer">
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" />
           </svg>
         </button>
 
-        <!-- Mobile Overflow Dropdown -->
-        <div id="mobile-more-menu" class="hidden md:hidden absolute right-0 top-[44px] w-48 rounded-2xl glass-dropdown py-1.5 z-50">
-          <button id="m-btn-demo" type="button" class="w-full text-left px-4 py-2.5 text-sm font-bold glass-text-primary hover:bg-[#7C5233]/10 flex items-center gap-2.5 cursor-pointer">
-            <span class="glass-text-accent">✦</span> 예시 차트 채우기
-          </button>
-          <button id="m-btn-clear" type="button" class="w-full text-left px-4 py-2.5 text-sm font-bold text-[#B4533C] hover:bg-[#B4533C]/10 flex items-center gap-2.5 cursor-pointer">
-            <span>↺</span> 차트 초기화
-          </button>
-          <div class="my-1 border-t glass-divider"></div>
-          <button id="m-btn-install" type="button" class="w-full text-left px-4 py-2.5 text-sm font-bold glass-text-secondary hover:bg-[#7C5233]/10 flex items-center gap-2.5 cursor-pointer">
-            <span>↓</span> 홈 화면에 앱 설치
-          </button>
+        <!-- Overflow Dropdown (Theme Selector + Mobile Actions) -->
+        <div id="mobile-more-menu" class="hidden absolute right-0 top-[44px] w-56 rounded-2xl glass-dropdown py-2 z-50">
+          <!-- Theme Mode Selector (Auto / Light / Dark) -->
+          <div class="px-3 pb-2">
+            <div class="text-[11px] font-extrabold glass-text-muted mb-1.5 px-0.5">화면 테마</div>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-full glass-subpanel">
+              <button type="button" data-theme-opt="auto" class="theme-opt-btn py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer whitespace-nowrap glass-zoom-seg-active">자동</button>
+              <button type="button" data-theme-opt="light" class="theme-opt-btn py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer whitespace-nowrap glass-zoom-seg-idle">라이트</button>
+              <button type="button" data-theme-opt="dark" class="theme-opt-btn py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer whitespace-nowrap glass-zoom-seg-idle">다크</button>
+            </div>
+          </div>
+
+          <div class="md:hidden">
+            <div class="my-1 border-t glass-divider"></div>
+            <button id="m-btn-demo" type="button" class="w-full text-left px-4 py-2.5 text-sm font-bold glass-text-primary hover:bg-[#7C5233]/10 flex items-center gap-2.5 cursor-pointer">
+              <span class="glass-text-accent">✦</span> 예시 차트 채우기
+            </button>
+            <button id="m-btn-clear" type="button" class="w-full text-left px-4 py-2.5 text-sm font-bold text-[#B4533C] hover:bg-[#B4533C]/10 flex items-center gap-2.5 cursor-pointer">
+              <span>↺</span> 차트 초기화
+            </button>
+            <div class="my-1 border-t glass-divider"></div>
+            <button id="m-btn-install" type="button" class="w-full text-left px-4 py-2.5 text-sm font-bold glass-text-secondary hover:bg-[#7C5233]/10 flex items-center gap-2.5 cursor-pointer">
+              <span>↓</span> 홈 화면에 앱 설치
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1407,29 +1425,29 @@
     </div>
   </div>
 
-  <!-- MOBILE BOTTOM NAVIGATION BAR (< xl, Hidden on Print) -->
-  <nav id="mobile-bottom-nav" class="no-print xl:hidden fixed bottom-0 left-0 right-0 z-40 glass-nav" aria-label="모바일 주요 메뉴">
-    <div class="grid grid-cols-3 max-w-lg mx-auto px-2 pt-1.5 pb-1.5 gap-1">
-      <button type="button" data-tab="patient" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer glass-nav-active font-extrabold">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+  <!-- MOBILE FLOATING PILL NAVIGATION DOCK (< xl, Hidden on Print) -->
+  <nav id="mobile-bottom-nav" class="no-print xl:hidden fixed left-4 right-4 max-w-[360px] mx-auto z-40 rounded-full glass-nav p-1.5" aria-label="모바일 주요 메뉴">
+    <div class="grid grid-cols-3 gap-1">
+      <button type="button" data-tab="patient" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] py-1.5 px-2 rounded-full transition cursor-pointer glass-nav-active font-extrabold">
+        <svg class="w-[22px] h-[22px] mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7ZM8.5 8.5l7 7" />
+        </svg>
+        <span class="text-[11px] leading-tight whitespace-nowrap">환자·약물</span>
+      </button>
+      <button type="button" data-tab="vitals" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] py-1.5 px-2 rounded-full transition cursor-pointer glass-nav-idle font-bold">
+        <svg class="w-[22px] h-[22px] mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12.572 12 20l-7.5-7.428A5 5 0 1 1 12 6.006a5 5 0 1 1 7.5 6.566Z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 12h2l1.2-2.5 2.3 5 1.2-2.5h2.3" />
+        </svg>
+        <span class="text-[11px] leading-tight whitespace-nowrap">바이탈</span>
+        <span id="nav-vitals-sub" class="hidden">16:05</span>
+      </button>
+      <button type="button" data-tab="chart" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] py-1.5 px-2 rounded-full transition cursor-pointer glass-nav-idle font-bold">
+        <svg class="w-[22px] h-[22px] mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
-        <span class="text-xs leading-tight whitespace-nowrap">환자 · 약물</span>
-        <span class="text-[10px] font-semibold glass-text-accent leading-tight">기본/전처치</span>
-      </button>
-      <button type="button" data-tab="vitals" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer glass-nav-idle font-bold">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2.5-6 4 12 2.5-6H21" />
-        </svg>
-        <span class="text-xs leading-tight whitespace-nowrap">바이탈 입력</span>
-        <span id="nav-vitals-sub" class="text-[10px] font-bold glass-text-muted tabular-nums leading-tight">16:05</span>
-      </button>
-      <button type="button" data-tab="chart" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer glass-nav-idle font-bold">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm0 5h16M9 4v16" />
-        </svg>
-        <span class="text-xs leading-tight whitespace-nowrap">차트 보기</span>
-        <span id="nav-chart-sub" class="text-[10px] font-semibold glass-text-muted tabular-nums leading-tight">A4 · 1장</span>
+        <span class="text-[11px] leading-tight whitespace-nowrap">차트</span>
+        <span id="nav-chart-sub" class="hidden">A4 · 1장</span>
       </button>
     </div>
   </nav>
@@ -3659,7 +3677,7 @@
       document.body.dataset.mobileTab = tab;
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
-        btn.className = `mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer ${
+        btn.className = `mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] py-1.5 px-2 rounded-full transition cursor-pointer ${
           active ? 'glass-nav-active font-extrabold' : 'glass-nav-idle font-bold'
         }`;
       });
@@ -3679,7 +3697,48 @@
       }
     });
 
-    // Mobile Header Overflow Menu
+    // Theme Mode Controller (Auto / Light / Dark inside 3-dot menu)
+    const THEME_STORAGE_KEY = 'vet_anesthesia_theme_v1';
+    const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function getSavedThemeMode() {
+      try {
+        const v = localStorage.getItem(THEME_STORAGE_KEY);
+        return (v === 'light' || v === 'dark' || v === 'auto') ? v : 'auto';
+      } catch (e) {
+        return 'auto';
+      }
+    }
+
+    function applyThemeMode(mode = getSavedThemeMode(), persist = false) {
+      if (persist) {
+        try { localStorage.setItem(THEME_STORAGE_KEY, mode); } catch (e) {}
+      }
+      const isDark = mode === 'dark' || (mode === 'auto' && darkMediaQuery.matches);
+      document.documentElement.classList.toggle('dark-theme', isDark);
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+      document.querySelectorAll('.theme-opt-btn').forEach(btn => {
+        const active = btn.dataset.themeOpt === mode;
+        btn.className = `theme-opt-btn py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer whitespace-nowrap ${
+          active ? 'glass-zoom-seg-active' : 'glass-zoom-seg-idle'
+        }`;
+      });
+    }
+
+    darkMediaQuery.addEventListener('change', () => {
+      if (getSavedThemeMode() === 'auto') applyThemeMode('auto', false);
+    });
+
+    document.querySelectorAll('.theme-opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.themeOpt;
+        applyThemeMode(mode, true);
+        const labels = { auto: '시스템 자동', light: '라이트 모드', dark: '다크 모드' };
+        showToast(`화면 테마: ${labels[mode]}`);
+      });
+    });
+
+    // Header Overflow Menu (3 dots)
     const moreBtn = document.getElementById('btn-mobile-more');
     const moreMenu = document.getElementById('mobile-more-menu');
     function closeMoreMenu() {
@@ -3705,6 +3764,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
     }
+    applyThemeMode(getSavedThemeMode(), false);
     buildMedRows();
     document.getElementById('vitals-y-axis').innerHTML = buildVitalsYAxisHtml();
     loadDemoData();
