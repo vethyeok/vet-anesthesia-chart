@@ -12,15 +12,14 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <title>마취 차트 기록</title>
+  <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
     body {
-      font-family: 'Inter', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      font-family: 'NanumSquareRoundBold', 'NanumSquareRound', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
       background: #FAF6F0;
       color: #2C211B;
     }
@@ -2873,7 +2872,7 @@
         }
       });
 
-      // Replace form controls with crisp static DOM nodes so html2canvas renders text & checkboxes cleanly
+      // Replace form controls with crisp static DOM nodes for 1:1 native SVG foreignObject rendering
       clone.querySelectorAll('input[type="checkbox"]').forEach(cb => {
         const box = document.createElement('span');
         box.style.display = 'inline-flex';
@@ -2888,7 +2887,6 @@
         box.style.lineHeight = '1';
         box.style.background = cb.checked ? '#111111' : '#FFFFFF';
         box.style.color = '#FFFFFF';
-        box.style.verticalAlign = 'middle';
         box.style.flexShrink = '0';
         box.textContent = cb.checked ? '✓' : '';
         cb.replaceWith(box);
@@ -2896,16 +2894,17 @@
 
       clone.querySelectorAll('input[type="text"], input[type="number"]').forEach(inp => {
         const span = document.createElement('span');
-        span.className = inp.className.replace(/\bchart-input\b/g, '').trim();
-        span.style.display = inp.classList.contains('inline') ? 'inline-block' : 'block';
-        if (!inp.classList.contains('inline')) span.style.width = '100%';
-        span.style.fontSize = window.getComputedStyle(inp).fontSize || '9.5px';
+        const keepCls = inp.className.replace(/\bchart-input\b/g, '').trim();
+        span.className = keepCls;
+        const isInline = inp.classList.contains('inline');
+        span.style.display = isInline ? 'inline-block' : 'block';
+        if (!isInline) span.style.width = '100%';
+        if (!/\btext-\[/.test(keepCls)) span.style.fontSize = '10px';
         span.style.color = '#111111';
         span.style.padding = '0 2px';
-        span.style.lineHeight = '1.25';
-        span.style.minHeight = '12px';
+        span.style.lineHeight = '1.3';
+        span.style.minHeight = '13px';
         span.style.whiteSpace = 'nowrap';
-        span.style.overflow = 'hidden';
         span.textContent = inp.value || '';
         inp.replaceWith(span);
       });
@@ -2940,11 +2939,12 @@
       document.body.appendChild(host);
       try {
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-        return await window.html2canvas(clone, {
-          scale: 2,
+        return await window.htmlToImage.toCanvas(clone, {
+          pixelRatio: 2,
           backgroundColor: '#FFFFFF',
-          useCORS: true,
-          logging: false
+          skipFonts: true,
+          width: clone.offsetWidth,
+          height: clone.offsetHeight
         });
       } finally {
         host.remove();
@@ -2952,7 +2952,7 @@
     }
 
     async function exportToPdf() {
-      if (typeof window.html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
+      if (typeof window.htmlToImage === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
         showToast('PDF 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.');
         return;
       }
@@ -2992,7 +2992,7 @@
     }
 
     async function exportToPng() {
-      if (typeof window.html2canvas === 'undefined') {
+      if (typeof window.htmlToImage === 'undefined') {
         showToast('이미지 변환 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.');
         return;
       }
