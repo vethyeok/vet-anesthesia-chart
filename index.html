@@ -14,6 +14,8 @@
   <title>마취 차트 기록</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -290,7 +292,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
           </svg>
-          <span class="hidden sm:inline">A4 인쇄 / PDF</span>
+          <span class="hidden sm:inline">인쇄 / PDF / PNG</span>
           <span class="sm:hidden">인쇄</span>
         </button>
 
@@ -981,6 +983,71 @@
 
   <!-- MULTI-PAGE PRINT CONTAINER (Populated right before window.print() so ALL pages print 1-per-A4) -->
   <div id="print-all-pages"></div>
+
+  <!-- PRINT / EXPORT MODAL (A4 Print / Save as PDF / Save as PNG) -->
+  <div id="print-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="print-modal-title">
+    <div class="w-full max-w-md rounded-2xl bg-[#FFFDF9] border border-[#DFD2C0] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-[#EFE7DC] bg-[#F7F1E8]">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-[#7C5233] text-[#FFFDF9] flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+          </span>
+          <div>
+            <h3 id="print-modal-title" class="text-sm sm:text-base font-extrabold text-[#2C211B] leading-tight">인쇄 및 파일 저장</h3>
+            <p id="print-modal-page-info" class="text-[11px] font-semibold text-[#6E5442] leading-tight">현재 총 1장 작성됨</p>
+          </div>
+        </div>
+        <button id="btn-close-print" type="button" aria-label="닫기" class="w-8 h-8 rounded-lg flex items-center justify-center text-[#5C4535] hover:bg-[#EFE7DC] font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 space-y-2.5">
+        <!-- 1. A4 Print -->
+        <button id="btn-do-print" type="button" class="print-opt-btn w-full text-left rounded-xl bg-[#FAF6F0] hover:bg-[#F2E9DC] active:scale-[0.99] border border-[#D8C8B4] p-3.5 flex items-center gap-3.5 transition cursor-pointer">
+          <span class="w-11 h-11 rounded-xl bg-[#7C5233] text-[#FFFDF9] flex items-center justify-center shrink-0 shadow-xs">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-extrabold text-[#2C211B]">A4로 인쇄</div>
+            <div class="text-xs font-medium text-[#6E5442] mt-0.5">프린터로 A4 용지에 맞춰 바로 출력합니다.</div>
+          </div>
+          <span class="text-[#8B7360] font-extrabold text-base shrink-0">›</span>
+        </button>
+
+        <!-- 2. Save as PDF -->
+        <button id="btn-export-pdf" type="button" class="print-opt-btn w-full text-left rounded-xl bg-[#FDF5F3] hover:bg-[#F7E7E2] active:scale-[0.99] border border-[#E5C5BC] p-3.5 flex items-center gap-3.5 transition cursor-pointer">
+          <span class="w-11 h-11 rounded-xl bg-[#A44232] text-[#FFFDF9] flex items-center justify-center shrink-0 shadow-xs font-extrabold text-xs tracking-tight">
+            PDF
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-extrabold text-[#2C211B]">PDF로 저장</div>
+            <div class="text-xs font-medium text-[#6E5442] mt-0.5">전체 장을 A4 규격 PDF 파일(.pdf)로 다운로드합니다.</div>
+          </div>
+          <span class="text-[#A44232] font-extrabold text-base shrink-0">›</span>
+        </button>
+
+        <!-- 3. Save as PNG -->
+        <button id="btn-export-png" type="button" class="print-opt-btn w-full text-left rounded-xl bg-[#F2F6F1] hover:bg-[#E5EFE3] active:scale-[0.99] border border-[#C6D8C3] p-3.5 flex items-center gap-3.5 transition cursor-pointer">
+          <span class="w-11 h-11 rounded-xl bg-[#3D5E3A] text-[#FFFDF9] flex items-center justify-center shrink-0 shadow-xs font-extrabold text-xs tracking-tight">
+            PNG
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-extrabold text-[#2C211B]">PNG로 저장</div>
+            <div class="text-xs font-medium text-[#6E5442] mt-0.5">고해상도 이미지(.png)로 저장해 공유·보관합니다.</div>
+          </div>
+          <span class="text-[#3D5E3A] font-extrabold text-base shrink-0">›</span>
+        </button>
+
+        <div id="print-export-status" class="hidden items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#F5EFE6] border border-[#DFD2C0] text-xs font-extrabold text-[#5C3A21]">
+          <span class="inline-block w-3.5 h-3.5 border-2 border-[#7C5233] border-t-transparent rounded-full animate-spin"></span>
+          <span id="print-export-status-text">차트 변환 중...</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- UNIFIED SAVE MODAL (Preset Save/Load + Multi-Sheet Excel Save) -->
   <div id="save-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
@@ -2723,12 +2790,251 @@
     document.getElementById('btn-demo').addEventListener('click', loadDemoData);
     document.getElementById('btn-clear').addEventListener('click', clearAll);
 
-    // Build all pages into #print-all-pages before printing (handles both button click & Ctrl+P!)
+    // Build all pages into #print-all-pages before printing (handles both Ctrl+P and A4 Print button)
     window.addEventListener('beforeprint', buildAllPagesForPrint);
-    document.getElementById('btn-print').addEventListener('click', () => {
-      buildAllPagesForPrint();
-      window.print();
+
+    // ── Print / PDF / PNG Export Modal ──
+    const printModal = document.getElementById('print-modal');
+    const printExportStatus = document.getElementById('print-export-status');
+    const printExportStatusText = document.getElementById('print-export-status-text');
+
+    function openPrintModal() {
+      syncDomToCurrentPage();
+      const total = appState.pages.length;
+      document.getElementById('print-modal-page-info').textContent = `현재 총 ${total}장 작성됨 · A4 세로 규격`;
+      printModal.classList.remove('hidden');
+      printModal.classList.add('flex');
+    }
+
+    function closePrintModal() {
+      printModal.classList.add('hidden');
+      printModal.classList.remove('flex');
+    }
+
+    function setPrintExportBusy(busy, msg = '') {
+      document.querySelectorAll('.print-opt-btn').forEach(btn => {
+        btn.disabled = busy;
+        btn.classList.toggle('opacity-50', busy);
+        btn.classList.toggle('pointer-events-none', busy);
+      });
+      if (busy) {
+        printExportStatusText.textContent = msg;
+        printExportStatus.classList.remove('hidden');
+        printExportStatus.classList.add('flex');
+      } else {
+        printExportStatus.classList.add('hidden');
+        printExportStatus.classList.remove('flex');
+      }
+    }
+
+    function getExportFilePrefix() {
+      const firstInputs = (appState.pages[0] && appState.pages[0].inputs) || {};
+      const pet = (firstInputs['f-name'] || '').trim().replace(/[\\/:*?"<>|]/g, '');
+      const dateStr = (firstInputs['f-date'] || '').trim().replace(/[\\/:*?"<>|]/g, '');
+      return ['마취차트', pet || 'chart', dateStr].filter(Boolean).join('_');
+    }
+
+    function buildExportCloneForPage(p, idx, total) {
+      const templateNode = document.getElementById('a4-sheet');
+      const clone = templateNode.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.style.boxShadow = 'none';
+      clone.style.border = 'none';
+      clone.style.margin = '0';
+      clone.style.transform = 'none';
+
+      clone.querySelectorAll('[id]').forEach(el => {
+        const origId = el.id;
+        if (origId === 'sheet-page-indicator') {
+          el.textContent = `Page ${idx + 1} / ${total}`;
+        } else if (origId === 'top-monitor-grid') {
+          el.innerHTML = buildTopMonitorGridHtml(p, false);
+        } else if (origId === 'graph-svg') {
+          el.innerHTML = buildGraphSvgMarkup(p, -1);
+          el.setAttribute('width', '504');
+          el.setAttribute('height', '456');
+        } else if (el.tagName === 'INPUT') {
+          if (el.type === 'checkbox') {
+            el.checked = !!(p.checks && p.checks[origId]);
+          } else {
+            el.value = (p.inputs && p.inputs[origId] !== undefined) ? p.inputs[origId] : '';
+          }
+        } else if (el.tagName === 'TEXTAREA') {
+          el.value = (p.inputs && p.inputs[origId] !== undefined) ? p.inputs[origId] : '';
+        }
+        el.removeAttribute('id');
+      });
+
+      clone.querySelectorAll('.asa-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.asa === p.asa);
+        if (b.dataset.asa === p.asa) {
+          b.style.background = 'transparent';
+          b.style.border = '1.5px solid #111111';
+        }
+      });
+
+      // Replace form controls with crisp static DOM nodes so html2canvas renders text & checkboxes cleanly
+      clone.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        const box = document.createElement('span');
+        box.style.display = 'inline-flex';
+        box.style.alignItems = 'center';
+        box.style.justifyContent = 'center';
+        box.style.width = '10px';
+        box.style.height = '10px';
+        box.style.border = '1px solid #111111';
+        box.style.borderRadius = '1.5px';
+        box.style.fontSize = '8px';
+        box.style.fontWeight = '800';
+        box.style.lineHeight = '1';
+        box.style.background = cb.checked ? '#111111' : '#FFFFFF';
+        box.style.color = '#FFFFFF';
+        box.style.verticalAlign = 'middle';
+        box.style.flexShrink = '0';
+        box.textContent = cb.checked ? '✓' : '';
+        cb.replaceWith(box);
+      });
+
+      clone.querySelectorAll('input[type="text"], input[type="number"]').forEach(inp => {
+        const span = document.createElement('span');
+        span.className = inp.className.replace(/\bchart-input\b/g, '').trim();
+        span.style.display = inp.classList.contains('inline') ? 'inline-block' : 'block';
+        if (!inp.classList.contains('inline')) span.style.width = '100%';
+        span.style.fontSize = window.getComputedStyle(inp).fontSize || '9.5px';
+        span.style.color = '#111111';
+        span.style.padding = '0 2px';
+        span.style.lineHeight = '1.25';
+        span.style.minHeight = '12px';
+        span.style.whiteSpace = 'nowrap';
+        span.style.overflow = 'hidden';
+        span.textContent = inp.value || '';
+        inp.replaceWith(span);
+      });
+
+      clone.querySelectorAll('textarea').forEach(ta => {
+        const div = document.createElement('div');
+        div.style.width = '100%';
+        div.style.height = '100%';
+        div.style.fontSize = '9.5px';
+        div.style.color = '#111111';
+        div.style.lineHeight = '1.35';
+        div.style.padding = '2px 3px';
+        div.style.whiteSpace = 'pre-wrap';
+        div.style.wordBreak = 'break-word';
+        div.textContent = ta.value || '';
+        ta.replaceWith(div);
+      });
+
+      clone.querySelectorAll('.no-print').forEach(el => el.remove());
+      return clone;
+    }
+
+    async function renderPageToCanvas(p, idx, total) {
+      const host = document.createElement('div');
+      host.style.position = 'fixed';
+      host.style.left = '-10000px';
+      host.style.top = '0';
+      host.style.zIndex = '-1';
+      host.style.background = '#FFFFFF';
+      const clone = buildExportCloneForPage(p, idx, total);
+      host.appendChild(clone);
+      document.body.appendChild(host);
+      try {
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        return await window.html2canvas(clone, {
+          scale: 2,
+          backgroundColor: '#FFFFFF',
+          useCORS: true,
+          logging: false
+        });
+      } finally {
+        host.remove();
+      }
+    }
+
+    async function exportToPdf() {
+      if (typeof window.html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
+        showToast('PDF 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      syncDomToCurrentPage();
+      const total = appState.pages.length;
+      setPrintExportBusy(true, `PDF 생성 중 (1 / ${total})...`);
+      try {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = 210;
+        const pageH = 297;
+
+        for (let i = 0; i < total; i++) {
+          setPrintExportBusy(true, `PDF 생성 중 (${i + 1} / ${total})...`);
+          const canvas = await renderPageToCanvas(appState.pages[i], i, total);
+          const imgData = canvas.toDataURL('image/png');
+          const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
+          const drawW = canvas.width * ratio;
+          const drawH = canvas.height * ratio;
+          const offsetX = (pageW - drawW) / 2;
+          const offsetY = (pageH - drawH) / 2;
+          if (i > 0) pdf.addPage();
+          pdf.addImage(imgData, 'PNG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
+        }
+
+        const prefix = getExportFilePrefix();
+        const fileName = total > 1 ? `${prefix}_${total}p.pdf` : `${prefix}.pdf`;
+        pdf.save(fileName);
+        closePrintModal();
+        showToast(`PDF 파일(${fileName})이 저장되었습니다.`);
+      } catch (err) {
+        console.error(err);
+        showToast('PDF 저장 중 오류가 발생했습니다.');
+      } finally {
+        setPrintExportBusy(false);
+      }
+    }
+
+    async function exportToPng() {
+      if (typeof window.html2canvas === 'undefined') {
+        showToast('이미지 변환 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      syncDomToCurrentPage();
+      const total = appState.pages.length;
+      const prefix = getExportFilePrefix();
+      setPrintExportBusy(true, `PNG 생성 중 (1 / ${total})...`);
+      try {
+        for (let i = 0; i < total; i++) {
+          setPrintExportBusy(true, `PNG 생성 중 (${i + 1} / ${total})...`);
+          const canvas = await renderPageToCanvas(appState.pages[i], i, total);
+          const dataUrl = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = total > 1 ? `${prefix}_P${i + 1}.png` : `${prefix}.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          if (i < total - 1) await new Promise(r => setTimeout(r, 250));
+        }
+        closePrintModal();
+        showToast(total > 1 ? `PNG 이미지 ${total}장이 저장되었습니다.` : 'PNG 이미지가 저장되었습니다.');
+      } catch (err) {
+        console.error(err);
+        showToast('PNG 저장 중 오류가 발생했습니다.');
+      } finally {
+        setPrintExportBusy(false);
+      }
+    }
+
+    document.getElementById('btn-print').addEventListener('click', openPrintModal);
+    document.getElementById('btn-close-print').addEventListener('click', closePrintModal);
+    printModal.addEventListener('click', (e) => {
+      if (e.target === printModal) closePrintModal();
     });
+    document.getElementById('btn-do-print').addEventListener('click', () => {
+      closePrintModal();
+      buildAllPagesForPrint();
+      setTimeout(() => window.print(), 80);
+    });
+    document.getElementById('btn-export-pdf').addEventListener('click', exportToPdf);
+    document.getElementById('btn-export-png').addEventListener('click', exportToPng);
 
     // ── PWA Install Logic ──
     let deferredInstallPrompt = null;
