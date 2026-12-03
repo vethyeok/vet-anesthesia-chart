@@ -7,7 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="마취 차트 기록" />
-  <meta name="theme-color" content="#7C5233" />
+  <meta name="theme-color" content="#FAF6F0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1A1512" media="(prefers-color-scheme: dark)" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
@@ -18,10 +19,410 @@
   <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
+    /* ── Warm Ivory & Brown Liquid Glass Design Tokens (Light / OS Dark) ── */
+    :root {
+      color-scheme: light dark;
+      --bg-canvas:
+        radial-gradient(1100px 680px at 8% -8%, #FFFDF9 0%, rgba(255, 253, 249, 0) 62%),
+        radial-gradient(900px 640px at 94% 4%, #EFE4D6 0%, rgba(239, 228, 214, 0) 60%),
+        radial-gradient(880px 720px at 52% 102%, #E7D6C2 0%, rgba(231, 214, 194, 0) 64%),
+        linear-gradient(160deg, #FFFDF9 0%, #FAF6F0 48%, #F2E8DB 100%);
+      --text-primary: #2C211B;
+      --text-heading: #3D2516;
+      --text-secondary: #4E3A2C;
+      --text-muted: #6E5442;
+      --text-accent: #7C5233;
+
+      --glass-header-bg: rgba(255, 253, 249, 0.72);
+      --glass-header-border: rgba(255, 255, 255, 0.65);
+      --glass-header-shadow: 0 8px 24px rgba(92, 58, 33, 0.06);
+      --glass-subbar-bg: rgba(245, 238, 228, 0.56);
+      --glass-subbar-border: rgba(222, 203, 183, 0.50);
+
+      --glass-panel-bg: rgba(255, 253, 249, 0.68);
+      --glass-panel-border: rgba(222, 203, 183, 0.55);
+      --glass-panel-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 1px 0 0 rgba(255, 255, 255, 0.45),
+        0 10px 30px -10px rgba(74, 50, 34, 0.12);
+
+      --glass-subpanel-bg: rgba(250, 246, 240, 0.65);
+      --glass-subpanel-border: rgba(222, 203, 183, 0.58);
+      --glass-subpanel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+
+      --glass-input-bg: rgba(255, 255, 255, 0.80);
+      --glass-input-focus-bg: rgba(255, 253, 249, 0.96);
+      --glass-input-border: rgba(203, 185, 164, 0.78);
+      --glass-input-text: #1E140E;
+      --glass-input-placeholder: #9C8978;
+
+      --glass-pill-bg: rgba(255, 253, 249, 0.62);
+      --glass-pill-hover-bg: rgba(255, 253, 249, 0.88);
+      --glass-pill-border: rgba(212, 191, 168, 0.65);
+      --glass-pill-text: #3D2B1F;
+      --glass-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 2px 6px rgba(74, 50, 34, 0.05);
+
+      --glass-pill-ind-bg: rgba(239, 227, 212, 0.68);
+      --glass-pill-ind-hover-bg: rgba(235, 219, 199, 0.90);
+      --glass-pill-ind-border: rgba(203, 174, 142, 0.65);
+      --glass-pill-ind-text: #4A2E1A;
+
+      --glass-recorded-bg: rgba(239, 227, 212, 0.74);
+      --glass-recorded-border: rgba(205, 180, 150, 0.72);
+      --glass-recorded-text: #3D2516;
+
+      --glass-badge-bg: rgba(239, 227, 212, 0.76);
+      --glass-badge-text: #5C3A21;
+
+      --glass-danger-bg: rgba(250, 238, 233, 0.72);
+      --glass-danger-hover-bg: rgba(244, 222, 213, 0.90);
+      --glass-danger-border: rgba(229, 197, 184, 0.78);
+      --glass-danger-text: #963C2E;
+
+      --glass-safe-bg: rgba(241, 246, 239, 0.74);
+      --glass-safe-hover-bg: rgba(229, 239, 227, 0.90);
+      --glass-safe-border: rgba(198, 216, 195, 0.78);
+      --glass-safe-text: #284226;
+      --glass-safe-sub: #4E6E4B;
+
+      --glass-pdf-bg: rgba(253, 244, 241, 0.74);
+      --glass-pdf-hover-bg: rgba(247, 231, 226, 0.90);
+      --glass-pdf-border: rgba(229, 197, 188, 0.78);
+
+      --glass-modal-backdrop: rgba(44, 33, 27, 0.35);
+      --glass-modal-bg: rgba(255, 253, 249, 0.88);
+      --glass-modal-header-bg: rgba(247, 241, 232, 0.72);
+      --glass-modal-border: rgba(255, 255, 255, 0.72);
+      --glass-modal-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        0 24px 56px -12px rgba(44, 33, 27, 0.26);
+
+      --glass-nav-bg: rgba(255, 253, 249, 0.76);
+      --glass-nav-border: rgba(255, 255, 255, 0.72);
+      --glass-nav-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 -6px 24px rgba(74, 50, 34, 0.08);
+      --glass-nav-active-bg: rgba(239, 227, 212, 0.78);
+      --glass-nav-active-text: #5C3A21;
+
+      --glass-dropdown-bg: rgba(255, 253, 249, 0.90);
+      --glass-divider: rgba(222, 203, 183, 0.55);
+      --sheet-shadow: 0 14px 36px rgba(44, 33, 27, 0.14);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-canvas:
+          radial-gradient(860px 620px at 12% 4%, rgba(124, 82, 51, 0.28) 0%, rgba(124, 82, 51, 0) 60%),
+          radial-gradient(760px 580px at 88% 18%, rgba(180, 83, 60, 0.15) 0%, rgba(180, 83, 60, 0) 58%),
+          radial-gradient(820px 640px at 48% 96%, rgba(166, 112, 34, 0.14) 0%, rgba(166, 112, 34, 0) 62%),
+          linear-gradient(155deg, #1A1512 0%, #221B16 52%, #2B211A 100%);
+        --text-primary: #F5EDE3;
+        --text-heading: #FAF3EA;
+        --text-secondary: #DECDBE;
+        --text-muted: #B8A38F;
+        --text-accent: #E2B489;
+
+        --glass-header-bg: rgba(28, 22, 18, 0.76);
+        --glass-header-border: rgba(255, 236, 214, 0.12);
+        --glass-header-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+        --glass-subbar-bg: rgba(38, 30, 24, 0.60);
+        --glass-subbar-border: rgba(255, 236, 214, 0.09);
+
+        --glass-panel-bg: rgba(40, 31, 25, 0.68);
+        --glass-panel-border: rgba(222, 195, 168, 0.16);
+        --glass-panel-shadow:
+          inset 0 1px 0 rgba(255, 242, 226, 0.12),
+          inset 1px 0 0 rgba(255, 242, 226, 0.06),
+          0 14px 36px -10px rgba(0, 0, 0, 0.52);
+
+        --glass-subpanel-bg: rgba(26, 20, 16, 0.58);
+        --glass-subpanel-border: rgba(222, 195, 168, 0.14);
+        --glass-subpanel-shadow: inset 0 1px 0 rgba(255, 242, 226, 0.07);
+
+        --glass-input-bg: rgba(22, 17, 14, 0.78);
+        --glass-input-focus-bg: rgba(30, 24, 19, 0.94);
+        --glass-input-border: rgba(218, 189, 160, 0.24);
+        --glass-input-text: #FAF3EA;
+        --glass-input-placeholder: #8C7766;
+
+        --glass-pill-bg: rgba(56, 44, 36, 0.62);
+        --glass-pill-hover-bg: rgba(74, 58, 47, 0.80);
+        --glass-pill-border: rgba(222, 195, 168, 0.18);
+        --glass-pill-text: #F0E3D5;
+        --glass-pill-shadow: inset 0 1px 0 rgba(255, 242, 226, 0.10), 0 2px 8px rgba(0, 0, 0, 0.28);
+
+        --glass-pill-ind-bg: rgba(92, 62, 41, 0.42);
+        --glass-pill-ind-hover-bg: rgba(112, 76, 50, 0.60);
+        --glass-pill-ind-border: rgba(216, 178, 140, 0.24);
+        --glass-pill-ind-text: #F5E5D3;
+
+        --glass-recorded-bg: rgba(124, 82, 51, 0.30);
+        --glass-recorded-border: rgba(216, 178, 140, 0.28);
+        --glass-recorded-text: #F5E8D9;
+
+        --glass-badge-bg: rgba(124, 82, 51, 0.32);
+        --glass-badge-text: #F0D9C2;
+
+        --glass-danger-bg: rgba(164, 66, 50, 0.22);
+        --glass-danger-hover-bg: rgba(164, 66, 50, 0.36);
+        --glass-danger-border: rgba(232, 134, 118, 0.34);
+        --glass-danger-text: #F6AEA2;
+
+        --glass-safe-bg: rgba(90, 125, 86, 0.20);
+        --glass-safe-hover-bg: rgba(90, 125, 86, 0.32);
+        --glass-safe-border: rgba(138, 180, 133, 0.30);
+        --glass-safe-text: #CDE6CA;
+        --glass-safe-sub: #A5C6A1;
+
+        --glass-pdf-bg: rgba(180, 83, 60, 0.20);
+        --glass-pdf-hover-bg: rgba(180, 83, 60, 0.32);
+        --glass-pdf-border: rgba(224, 132, 110, 0.30);
+
+        --glass-modal-backdrop: rgba(10, 8, 6, 0.64);
+        --glass-modal-bg: rgba(34, 27, 22, 0.90);
+        --glass-modal-header-bg: rgba(46, 36, 29, 0.78);
+        --glass-modal-border: rgba(255, 240, 224, 0.14);
+        --glass-modal-shadow:
+          inset 0 1px 0 rgba(255, 242, 226, 0.12),
+          0 28px 64px -12px rgba(0, 0, 0, 0.70);
+
+        --glass-nav-bg: rgba(28, 22, 18, 0.82);
+        --glass-nav-border: rgba(255, 236, 214, 0.12);
+        --glass-nav-shadow: inset 0 1px 0 rgba(255, 242, 226, 0.10), 0 -8px 28px rgba(0, 0, 0, 0.50);
+        --glass-nav-active-bg: rgba(124, 82, 51, 0.34);
+        --glass-nav-active-text: #FAF0E4;
+
+        --glass-dropdown-bg: rgba(36, 28, 23, 0.92);
+        --glass-divider: rgba(222, 195, 168, 0.14);
+        --sheet-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+      }
+    }
+
     body {
       font-family: 'Pretendard GOV Variable', 'Pretendard GOV', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-      background: #FAF6F0;
-      color: #2C211B;
+      background: var(--bg-canvas);
+      background-attachment: fixed;
+      color: var(--text-primary);
+    }
+
+    /* ── Liquid Glass Component Surfaces ── */
+    .glass-header {
+      background: var(--glass-header-bg);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid var(--glass-header-border);
+      box-shadow: var(--glass-header-shadow);
+    }
+
+    .glass-subbar {
+      background: var(--glass-subbar-bg);
+      border-top: 1px solid var(--glass-subbar-border);
+    }
+
+    .glass-panel {
+      background: var(--glass-panel-bg);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid var(--glass-panel-border);
+      box-shadow: var(--glass-panel-shadow);
+    }
+
+    .glass-subpanel {
+      background: var(--glass-subpanel-bg);
+      border: 1px solid var(--glass-subpanel-border);
+      box-shadow: var(--glass-subpanel-shadow);
+    }
+
+    .glass-dropdown {
+      background: var(--glass-dropdown-bg);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--glass-panel-border);
+      box-shadow: var(--glass-modal-shadow);
+    }
+
+    .glass-modal-overlay {
+      background: var(--glass-modal-backdrop);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .glass-modal-card {
+      background: var(--glass-modal-bg);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--glass-modal-border);
+      box-shadow: var(--glass-modal-shadow);
+    }
+
+    .glass-modal-header {
+      background: var(--glass-modal-header-bg);
+      border-bottom: 1px solid var(--glass-divider);
+    }
+
+    .glass-nav {
+      background: var(--glass-nav-bg);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(160%);
+      border-top: 1px solid var(--glass-nav-border);
+      box-shadow: var(--glass-nav-shadow);
+    }
+
+    .glass-divider {
+      border-color: var(--glass-divider);
+    }
+
+    .glass-text-primary { color: var(--text-primary); }
+    .glass-text-heading { color: var(--text-heading); }
+    .glass-text-secondary { color: var(--text-secondary); }
+    .glass-text-muted { color: var(--text-muted); }
+    .glass-text-accent { color: var(--text-accent); }
+
+    .glass-badge {
+      background: var(--glass-badge-bg);
+      color: var(--glass-badge-text);
+      border: 1px solid var(--glass-pill-border);
+      box-shadow: var(--glass-pill-shadow);
+    }
+
+    /* Pill Controls & Interactive Buttons */
+    .glass-btn-primary {
+      background: linear-gradient(180deg, #8A5D3B 0%, #7C5233 52%, #654026 100%);
+      color: #FFFDF9;
+      border: 1px solid rgba(101, 64, 38, 0.72);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 6px 16px -4px rgba(101, 64, 38, 0.36);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .glass-btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        0 8px 20px -4px rgba(101, 64, 38, 0.44);
+    }
+    .glass-btn-primary:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .glass-btn-dark {
+      background: linear-gradient(180deg, #624334 0%, #4E3426 55%, #3C261B 100%);
+      color: #FFFDF9;
+      border: 1px solid rgba(60, 38, 27, 0.75);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 6px 16px -4px rgba(60, 38, 27, 0.34);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .glass-btn-dark:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+    .glass-btn-dark:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .glass-pill-idle {
+      background: var(--glass-pill-bg);
+      color: var(--glass-pill-text);
+      border: 1px solid var(--glass-pill-border);
+      box-shadow: var(--glass-pill-shadow);
+      transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .glass-pill-idle:hover {
+      background: var(--glass-pill-hover-bg);
+      transform: translateY(-1px);
+    }
+    .glass-pill-idle:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .glass-pill-ind {
+      background: var(--glass-pill-ind-bg);
+      color: var(--glass-pill-ind-text);
+      border: 1px solid var(--glass-pill-ind-border);
+      box-shadow: var(--glass-pill-shadow);
+      transition: transform 0.16s ease, background-color 0.16s ease;
+    }
+    .glass-pill-ind:hover {
+      background: var(--glass-pill-ind-hover-bg);
+      transform: translateY(-1px);
+    }
+    .glass-pill-ind:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .glass-pill-recorded {
+      background: var(--glass-recorded-bg);
+      color: var(--glass-recorded-text);
+      border: 1px solid var(--glass-recorded-border);
+      box-shadow: var(--glass-pill-shadow);
+      transition: transform 0.16s ease, background-color 0.16s ease;
+    }
+    .glass-pill-recorded:hover {
+      transform: translateY(-1px);
+    }
+
+    .glass-btn-danger {
+      background: var(--glass-danger-bg);
+      color: var(--glass-danger-text);
+      border: 1px solid var(--glass-danger-border);
+      box-shadow: var(--glass-pill-shadow);
+      transition: transform 0.16s ease, background-color 0.16s ease;
+    }
+    .glass-btn-danger:hover:not(:disabled) {
+      background: var(--glass-danger-hover-bg);
+      transform: translateY(-1px);
+    }
+
+    .glass-card-safe {
+      background: var(--glass-safe-bg);
+      border: 1px solid var(--glass-safe-border);
+      box-shadow: var(--glass-subpanel-shadow);
+      transition: transform 0.16s ease, background-color 0.16s ease;
+    }
+    .glass-card-safe:hover {
+      background: var(--glass-safe-hover-bg);
+    }
+    .glass-safe-title { color: var(--glass-safe-text); }
+    .glass-safe-sub { color: var(--glass-safe-sub); }
+
+    .glass-card-pdf {
+      background: var(--glass-pdf-bg);
+      border: 1px solid var(--glass-pdf-border);
+      box-shadow: var(--glass-subpanel-shadow);
+      transition: transform 0.16s ease, background-color 0.16s ease;
+    }
+    .glass-card-pdf:hover {
+      background: var(--glass-pdf-hover-bg);
+    }
+
+    .glass-nav-active {
+      background: var(--glass-nav-active-bg);
+      color: var(--glass-nav-active-text);
+      box-shadow: var(--glass-pill-shadow);
+    }
+    .glass-nav-idle {
+      color: var(--text-muted);
+    }
+    .glass-nav-idle:hover {
+      background: var(--glass-pill-bg);
+    }
+
+    .glass-check-pill {
+      background: var(--glass-pill-bg);
+      border: 1px solid var(--glass-pill-border);
+      color: var(--text-heading);
+      box-shadow: var(--glass-pill-shadow);
+      transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .glass-check-pill:hover {
+      background: var(--glass-pill-hover-bg);
+      transform: translateY(-1px);
+    }
+    .glass-check-pill:has(:checked) {
+      background: var(--glass-recorded-bg);
+      border-color: #7C5233;
     }
 
     input[type="number"]::-webkit-inner-spin-button,
@@ -33,18 +434,19 @@
       -moz-appearance: textfield;
     }
 
-    /* ── Printable A4 Sheet Styling ── */
+    /* ── Printable A4 Sheet Styling (Protected crisp #FFFFFF paper in ALL modes) ── */
     .a4-sheet {
       width: 210mm;
       min-height: 294mm;
-      background: #FFFFFF;
-      color: #111111;
+      background: #FFFFFF !important;
+      color: #111111 !important;
       padding: 7.5mm 7.5mm 6mm 7.5mm;
       box-sizing: border-box;
-      box-shadow: 0 10px 30px rgba(44, 33, 27, 0.12);
-      border: 1px solid #E6DCCE;
+      box-shadow: var(--sheet-shadow);
+      border: 1px solid rgba(205, 188, 170, 0.72);
       font-family: Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
       position: relative;
+      color-scheme: light;
     }
 
     .chart-input {
@@ -117,24 +519,25 @@
       touch-action: none;
     }
 
-    /* ── Mobile Readability, Visibility & Touch UX ── */
+    /* ── Mobile Readability, Visibility & Touch UX (Liquid Glass Inputs) ── */
     .m-input {
-      background: #FFFFFF;
-      border: 1.5px solid #CBB9A4;
-      color: #1E140E;
+      background: var(--glass-input-bg);
+      border: 1.5px solid var(--glass-input-border);
+      color: var(--glass-input-text);
       font-size: 16px;
       min-height: 44px;
+      box-shadow: inset 0 1px 2px rgba(44, 33, 27, 0.05);
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
     .m-input::placeholder {
-      color: #9C8978;
+      color: var(--glass-input-placeholder);
       font-weight: 500;
     }
     .m-input:focus {
       outline: none;
       border-color: #7C5233;
-      box-shadow: 0 0 0 3px rgba(124, 82, 51, 0.18);
-      background: #FFFDF9;
+      box-shadow: 0 0 0 3px rgba(124, 82, 51, 0.24);
+      background: var(--glass-input-focus-bg);
     }
 
     .m-chip-toggle {
@@ -243,51 +646,51 @@
 </head>
 <body class="min-h-screen" data-mobile-tab="patient">
   <!-- Toast -->
-  <div id="toast" class="no-print fixed bottom-20 left-4 right-4 xl:left-auto xl:bottom-5 xl:right-5 z-50 hidden items-center justify-center xl:justify-start gap-2 rounded-xl bg-[#3A2518] text-[#FFFDF9] px-4 py-3 text-sm font-bold shadow-xl border border-[#5C3D2A]">
+  <div id="toast" class="no-print fixed bottom-20 left-4 right-4 xl:left-auto xl:bottom-5 xl:right-5 z-50 hidden items-center justify-center xl:justify-start gap-2 rounded-xl bg-[#2E1E14]/92 backdrop-blur-md text-[#FFFDF9] px-4 py-3 text-sm font-bold shadow-xl border border-[#8A5D3B]/45">
     <span id="toast-msg">저장되었습니다.</span>
   </div>
 
   <!-- Live Drag Tooltip -->
-  <div id="drag-tooltip" class="no-print fixed z-50 hidden pointer-events-none rounded-lg bg-[#2C1B10] text-[#FFFDF9] px-3 py-1.5 text-sm font-extrabold shadow-xl border border-[#7C5233] tabular-nums"></div>
+  <div id="drag-tooltip" class="no-print fixed z-50 hidden pointer-events-none rounded-lg bg-[#2A1B12]/94 backdrop-blur-md text-[#FFFDF9] px-3 py-1.5 text-sm font-extrabold shadow-xl border border-[#8A5D3B]/60 tabular-nums"></div>
 
   <!-- Top Control Bar (Hidden on Print) -->
-  <header class="no-print sticky top-0 z-30 bg-[#FFFDF9]/95 backdrop-blur border-b border-[#DFD2C0]">
+  <header class="no-print sticky top-0 z-30 glass-header">
     <div class="max-w-[1560px] mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-[#7C5233] text-[#FFFDF9] flex items-center justify-center shrink-0 shadow-xs">
+        <div class="w-8 h-8 rounded-xl glass-btn-primary flex items-center justify-center shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2.5-6 4 12 2.5-6H21" />
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-extrabold text-[#1E140E] truncate leading-tight">마취 차트 기록</h1>
-          <div id="header-pet-summary" class="text-[11px] font-semibold text-[#6E5442] truncate leading-tight xl:hidden">체중 미입력</div>
+          <h1 class="text-sm sm:text-base font-extrabold glass-text-heading truncate leading-tight">마취 차트 기록</h1>
+          <div id="header-pet-summary" class="text-[11px] font-semibold glass-text-muted truncate leading-tight xl:hidden">체중 미입력</div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
         <!-- Desktop secondary buttons -->
-        <button id="btn-install" type="button" class="hidden md:inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-bold bg-[#7C5233] text-[#FFFDF9] hover:bg-[#664228] transition cursor-pointer" title="홈 화면에 앱으로 설치">
+        <button id="btn-install" type="button" class="hidden md:inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold glass-btn-primary cursor-pointer whitespace-nowrap" title="홈 화면에 앱으로 설치">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
           </svg>
           <span>앱 설치</span>
         </button>
-        <button id="btn-demo" type="button" class="hidden md:inline-flex px-3 py-2 rounded-lg text-xs font-bold bg-[#F3EAE0] text-[#5C3A21] hover:bg-[#E8D9C8] border border-[#D4BFA8] transition cursor-pointer">
+        <button id="btn-demo" type="button" class="hidden md:inline-flex px-3 py-2 rounded-xl text-xs font-bold glass-pill-idle cursor-pointer whitespace-nowrap">
           예시
         </button>
-        <button id="btn-clear" type="button" class="hidden md:inline-flex px-3 py-2 rounded-lg text-xs font-semibold text-[#5C4738] hover:bg-[#EFE7DC] border border-[#D8C8B4] transition cursor-pointer">
+        <button id="btn-clear" type="button" class="hidden md:inline-flex px-3 py-2 rounded-xl text-xs font-semibold glass-pill-idle cursor-pointer whitespace-nowrap">
           초기화
         </button>
 
         <!-- Primary actions (Always visible, high-contrast, large tap targets) -->
-        <button id="btn-save-menu" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[38px] rounded-lg text-xs sm:text-sm font-extrabold bg-[#4E3426] text-[#FFFDF9] hover:bg-[#3B261B] shadow-xs transition cursor-pointer">
+        <button id="btn-save-menu" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[38px] rounded-xl text-xs sm:text-sm font-extrabold glass-btn-dark cursor-pointer whitespace-nowrap">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
           </svg>
           <span>저장</span>
         </button>
-        <button id="btn-print" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[38px] rounded-lg text-xs sm:text-sm font-extrabold bg-[#7C5233] text-[#FFFDF9] hover:bg-[#664228] shadow-xs transition cursor-pointer">
+        <button id="btn-print" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[38px] rounded-xl text-xs sm:text-sm font-extrabold glass-btn-primary cursor-pointer whitespace-nowrap">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
           </svg>
@@ -296,22 +699,22 @@
         </button>
 
         <!-- Mobile Overflow Menu Button (< md) -->
-        <button id="btn-mobile-more" type="button" aria-label="더보기 메뉴" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-[38px] h-[38px] rounded-lg bg-[#F3EAE0] text-[#4E3426] border border-[#D4BFA8] active:bg-[#E5D5C3] cursor-pointer">
+        <button id="btn-mobile-more" type="button" aria-label="더보기 메뉴" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-[38px] h-[38px] rounded-xl glass-pill-idle cursor-pointer">
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" />
           </svg>
         </button>
 
         <!-- Mobile Overflow Dropdown -->
-        <div id="mobile-more-menu" class="hidden md:hidden absolute right-0 top-[44px] w-48 rounded-xl bg-[#FFFDF9] border border-[#D8C7B2] shadow-xl py-1.5 z-50">
-          <button id="m-btn-demo" type="button" class="w-full text-left px-4 py-2.5 text-sm font-bold text-[#3D2B1F] hover:bg-[#F5EFE6] flex items-center gap-2.5">
-            <span class="text-[#7C5233]">✦</span> 예시 차트 채우기
+        <div id="mobile-more-menu" class="hidden md:hidden absolute right-0 top-[44px] w-48 rounded-2xl glass-dropdown py-1.5 z-50">
+          <button id="m-btn-demo" type="button" class="w-full text-left px-4 py-2.5 text-sm font-bold glass-text-primary hover:bg-[#7C5233]/10 flex items-center gap-2.5 cursor-pointer">
+            <span class="glass-text-accent">✦</span> 예시 차트 채우기
           </button>
-          <button id="m-btn-clear" type="button" class="w-full text-left px-4 py-2.5 text-sm font-bold text-[#963C2E] hover:bg-[#FAF0EB] flex items-center gap-2.5">
+          <button id="m-btn-clear" type="button" class="w-full text-left px-4 py-2.5 text-sm font-bold text-[#B4533C] hover:bg-[#B4533C]/10 flex items-center gap-2.5 cursor-pointer">
             <span>↺</span> 차트 초기화
           </button>
-          <div class="my-1 border-t border-[#EFE7DC]"></div>
-          <button id="m-btn-install" type="button" class="w-full text-left px-4 py-2.5 text-sm font-bold text-[#5C3A21] hover:bg-[#F5EFE6] flex items-center gap-2.5">
+          <div class="my-1 border-t glass-divider"></div>
+          <button id="m-btn-install" type="button" class="w-full text-left px-4 py-2.5 text-sm font-bold glass-text-secondary hover:bg-[#7C5233]/10 flex items-center gap-2.5 cursor-pointer">
             <span>↓</span> 홈 화면에 앱 설치
           </button>
         </div>
@@ -319,15 +722,15 @@
     </div>
 
     <!-- Multi-Page Bar (1장, 2장, 3장... + 다음 장 추가) -->
-    <div class="border-t border-[#EAE0D2] bg-[#F5EEE4]">
+    <div class="glass-subbar">
       <div class="max-w-[1560px] mx-auto px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
         <div class="flex items-center gap-1.5" id="page-tabs-wrap"></div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btn-add-page" type="button" class="inline-flex items-center gap-1 px-3 min-h-[34px] rounded-lg text-xs font-extrabold bg-[#7C5233] text-[#FFFDF9] hover:bg-[#664228] transition cursor-pointer whitespace-nowrap">
+          <button id="btn-add-page" type="button" class="inline-flex items-center gap-1 px-3 min-h-[34px] rounded-xl text-xs font-extrabold glass-btn-primary cursor-pointer whitespace-nowrap">
             <span class="sm:hidden">+ 장 추가</span>
             <span class="hidden sm:inline">+ 다음 장 추가 (+3시간)</span>
           </button>
-          <button id="btn-del-page" type="button" class="px-2.5 min-h-[34px] rounded-lg text-xs font-bold text-[#963C2E] bg-[#FAF0EB] hover:bg-[#F2DDD4] border border-[#E5C5B8] transition cursor-pointer whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed">
+          <button id="btn-del-page" type="button" class="px-2.5 min-h-[34px] rounded-xl text-xs font-bold glass-btn-danger cursor-pointer whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed">
             <span class="sm:hidden">삭제</span>
             <span class="hidden sm:inline">현재 장 삭제</span>
           </button>
@@ -339,29 +742,29 @@
   <!-- SCREEN WORKSPACE (Hidden when printing; #print-all-pages prints ALL sheets) -->
   <div id="screen-workspace" class="max-w-[1560px] mx-auto px-3 sm:px-5 py-4 flex flex-col xl:flex-row gap-5 items-start justify-center">
 
-    <!-- LEFT: Enlarged Auto-Entry Panel (On mobile, split into Tab 1 '바이탈 입력' & Tab 2 '환자·약물') -->
+    <!-- LEFT: Enlarged Auto-Entry Panel (On mobile, split into Tab 1 '환자·약물' & Tab 2 '바이탈 입력') -->
     <aside id="workspace-aside" class="no-print w-full xl:w-[460px] shrink-0 space-y-3.5 xl:sticky xl:top-24">
 
       <!-- PANE: PATIENT & DRUGS (Panel 1 + Mobile Patient Quick Card) -->
       <div id="pane-patient" class="space-y-3.5">
         <!-- Panel 1: Start Time & Quick Drug Auto-Entry -->
-        <div class="bg-[#FFFDF9] rounded-2xl border border-[#DFD2C0] shadow-xs p-4 space-y-3.5">
+        <div class="glass-panel rounded-2xl p-4 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm sm:text-base font-extrabold text-[#3D2516] flex items-center gap-2">
+            <h2 class="text-sm sm:text-base font-extrabold glass-text-heading flex items-center gap-2">
               <span class="w-1.5 h-5 rounded-full bg-[#7C5233]"></span>
               시작 시간 &amp; 약물 자동 기입
             </h2>
-            <span id="panel-wt-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#EFE3D4] text-[#5C3A21] shrink-0">체중 미입력</span>
+            <span id="panel-wt-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full glass-badge shrink-0 tabular-nums">체중 미입력</span>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="ctrl-start-time" class="block text-xs font-extrabold text-[#4E3A2C] mb-1.5">현재 장 시작 시간</label>
+              <label for="ctrl-start-time" class="block text-xs font-extrabold glass-text-secondary mb-1.5">현재 장 시작 시간</label>
               <input id="ctrl-start-time" type="time" value="16:05"
                 class="m-input w-full rounded-xl px-3 py-2 font-extrabold tabular-nums" />
             </div>
             <div>
-              <label for="ctrl-weight" class="block text-xs font-extrabold text-[#4E3A2C] mb-1.5">체중 (kg · 최대 100)</label>
+              <label for="ctrl-weight" class="block text-xs font-extrabold glass-text-secondary mb-1.5">체중 (kg · 최대 100)</label>
               <input id="ctrl-weight" type="number" inputmode="decimal" step="0.01" min="0.01" max="100" value="6.1" placeholder="예: 6.15"
                 class="m-input w-full rounded-xl px-3 py-2 font-extrabold tabular-nums" />
             </div>
@@ -369,162 +772,162 @@
 
           <div class="space-y-3">
             <div>
-              <div class="text-xs font-bold text-[#5C4535] mb-1.5">전처치 약물 <span class="font-medium text-[#7D6859]">(탭: 추가 / 재탭: 삭제)</span></div>
+              <div class="text-xs font-bold glass-text-secondary mb-1.5">전처치 약물 <span class="font-medium glass-text-muted">(탭: 추가 / 재탭: 삭제)</span></div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" data-quick-drug="cefazolin" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">Cefazolin</button>
-                <button type="button" data-quick-drug="amc" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">AMC</button>
-                <button type="button" data-quick-drug="maropitant" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">Maropitant</button>
-                <button type="button" data-quick-drug="atropine" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">Atropine</button>
-                <button type="button" data-quick-drug="butorphanol" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">Butorphanol</button>
-                <button type="button" data-quick-drug="midazolam" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">Midazolam</button>
+                <button type="button" data-quick-drug="cefazolin" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold glass-pill-idle cursor-pointer">Cefazolin</button>
+                <button type="button" data-quick-drug="amc" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold glass-pill-idle cursor-pointer">AMC</button>
+                <button type="button" data-quick-drug="maropitant" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold glass-pill-idle cursor-pointer">Maropitant</button>
+                <button type="button" data-quick-drug="atropine" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold glass-pill-idle cursor-pointer">Atropine</button>
+                <button type="button" data-quick-drug="butorphanol" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold glass-pill-idle cursor-pointer">Butorphanol</button>
+                <button type="button" data-quick-drug="midazolam" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold glass-pill-idle cursor-pointer">Midazolam</button>
               </div>
             </div>
             <div>
-              <div class="text-xs font-bold text-[#5C4535] mb-1.5">유도 약물 (Induction Agent)</div>
+              <div class="text-xs font-bold glass-text-secondary mb-1.5">유도 약물 (Induction Agent)</div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" data-quick-drug="propofol" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">Propofol</button>
-                <button type="button" data-quick-drug="ketamine" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">Ketamine</button>
-                <button type="button" data-quick-drug="xylazine" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">Xylazine</button>
+                <button type="button" data-quick-drug="propofol" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold glass-pill-ind cursor-pointer">Propofol</button>
+                <button type="button" data-quick-drug="ketamine" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold glass-pill-ind cursor-pointer">Ketamine</button>
+                <button type="button" data-quick-drug="xylazine" class="quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold glass-pill-ind cursor-pointer">Xylazine</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Mobile-Only Quick Patient & Anesthesia Info Card (2-way synced with #a4-sheet) -->
-        <div id="mobile-patient-card" class="xl:hidden bg-[#FFFDF9] rounded-2xl border border-[#DFD2C0] shadow-xs p-4 space-y-4">
+        <div id="mobile-patient-card" class="xl:hidden glass-panel rounded-2xl p-4 space-y-4">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm sm:text-base font-extrabold text-[#3D2516] flex items-center gap-2">
-              <span class="w-1.5 h-5 rounded-full bg-[#5C4033]"></span>
+            <h2 class="text-sm sm:text-base font-extrabold glass-text-heading flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-[#A67022]"></span>
               환자 · 마취 정보 빠른 입력
             </h2>
-            <span class="text-[11px] font-bold text-[#7D6859]">A4 차트 자동 연동</span>
+            <span class="text-[11px] font-bold glass-text-muted">A4 차트 자동 연동</span>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label for="m-f-name" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">환자명 (Name)</label>
+              <label for="m-f-name" class="block text-xs font-extrabold glass-text-secondary mb-1">환자명 (Name)</label>
               <input id="m-f-name" data-sync-input="f-name" type="text" placeholder="예: 보리" class="m-input w-full rounded-xl px-3 py-2 font-bold" />
             </div>
             <div>
-              <label for="m-f-chart-no" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">차트 번호</label>
+              <label for="m-f-chart-no" class="block text-xs font-extrabold glass-text-secondary mb-1">차트 번호</label>
               <input id="m-f-chart-no" data-sync-input="f-chart-no" type="text" placeholder="예: 2025-0412" class="m-input w-full rounded-xl px-3 py-2 font-bold tabular-nums" />
             </div>
             <div>
-              <label for="m-f-breed" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">품종 (Breed)</label>
+              <label for="m-f-breed" class="block text-xs font-extrabold glass-text-secondary mb-1">품종 (Breed)</label>
               <input id="m-f-breed" data-sync-input="f-breed" type="text" placeholder="예: Poodle" class="m-input w-full rounded-xl px-3 py-2 font-bold" />
             </div>
             <div>
-              <label for="m-f-age" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">나이 / 생년월일</label>
+              <label for="m-f-age" class="block text-xs font-extrabold glass-text-secondary mb-1">나이 / 생년월일</label>
               <input id="m-f-age" data-sync-input="f-age" type="text" placeholder="예: 5y 3m" class="m-input w-full rounded-xl px-3 py-2 font-bold" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <div class="text-xs font-extrabold text-[#4E3A2C] mb-1.5">종 (Species)</div>
+              <div class="text-xs font-extrabold glass-text-secondary mb-1.5">종 (Species)</div>
               <div class="grid grid-cols-3 gap-1.5">
-                <button type="button" data-sync-check="sp-canine" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold border">Canine</button>
-                <button type="button" data-sync-check="sp-feline" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold border">Feline</button>
-                <button type="button" data-sync-check="sp-etc" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold border">Etc</button>
+                <button type="button" data-sync-check="sp-canine" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold glass-pill-idle">Canine</button>
+                <button type="button" data-sync-check="sp-feline" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold glass-pill-idle">Feline</button>
+                <button type="button" data-sync-check="sp-etc" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold glass-pill-idle">Etc</button>
               </div>
             </div>
             <div>
-              <div class="text-xs font-extrabold text-[#4E3A2C] mb-1.5">성별 (Sex)</div>
+              <div class="text-xs font-extrabold glass-text-secondary mb-1.5">성별 (Sex)</div>
               <div class="grid grid-cols-4 gap-1.5">
-                <button type="button" data-sync-check="sex-m" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold border">M</button>
-                <button type="button" data-sync-check="sex-f" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold border">F</button>
-                <button type="button" data-sync-check="sex-cm" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold border">CM</button>
-                <button type="button" data-sync-check="sex-fs" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold border">FS</button>
+                <button type="button" data-sync-check="sex-m" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold glass-pill-idle">M</button>
+                <button type="button" data-sync-check="sex-f" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold glass-pill-idle">F</button>
+                <button type="button" data-sync-check="sex-cm" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold glass-pill-idle">CM</button>
+                <button type="button" data-sync-check="sex-fs" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold glass-pill-idle">FS</button>
               </div>
             </div>
           </div>
 
           <div>
-            <div class="text-xs font-extrabold text-[#4E3A2C] mb-1.5">ASA Status</div>
+            <div class="text-xs font-extrabold glass-text-secondary mb-1.5">ASA Status</div>
             <div class="grid grid-cols-6 gap-1.5">
-              <button type="button" data-m-asa="1" class="m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold border">1</button>
-              <button type="button" data-m-asa="2" class="m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold border">2</button>
-              <button type="button" data-m-asa="3" class="m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold border">3</button>
-              <button type="button" data-m-asa="4" class="m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold border">4</button>
-              <button type="button" data-m-asa="5" class="m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold border">5</button>
-              <button type="button" data-m-asa="E" class="m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold border">E</button>
+              <button type="button" data-m-asa="1" class="m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold glass-pill-idle">1</button>
+              <button type="button" data-m-asa="2" class="m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold glass-pill-idle">2</button>
+              <button type="button" data-m-asa="3" class="m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold glass-pill-idle">3</button>
+              <button type="button" data-m-asa="4" class="m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold glass-pill-idle">4</button>
+              <button type="button" data-m-asa="5" class="m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold glass-pill-idle">5</button>
+              <button type="button" data-m-asa="E" class="m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold glass-pill-idle">E</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label for="m-f-pre-dx" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">술전 진단명 (Pre-op Dx)</label>
+              <label for="m-f-pre-dx" class="block text-xs font-extrabold glass-text-secondary mb-1">술전 진단명 (Pre-op Dx)</label>
               <input id="m-f-pre-dx" data-sync-input="f-pre-dx" type="text" placeholder="예: Pyometra" class="m-input w-full rounded-xl px-3 py-2 font-bold" />
             </div>
             <div>
-              <label for="m-f-prop-op" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">예정 수술 (Proposed Op)</label>
+              <label for="m-f-prop-op" class="block text-xs font-extrabold glass-text-secondary mb-1">예정 수술 (Proposed Op)</label>
               <input id="m-f-prop-op" data-sync-input="f-prop-op" type="text" placeholder="예: OHE & Scaling" class="m-input w-full rounded-xl px-3 py-2 font-bold" />
             </div>
             <div>
-              <label for="m-f-surgeon" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">집도의 / 어시스트</label>
+              <label for="m-f-surgeon" class="block text-xs font-extrabold glass-text-secondary mb-1">집도의 / 어시스트</label>
               <input id="m-f-surgeon" data-sync-input="f-surgeon" type="text" placeholder="예: 김수의" class="m-input w-full rounded-xl px-3 py-2 font-bold" />
             </div>
             <div>
-              <label for="m-f-anesthetist" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">마취의</label>
+              <label for="m-f-anesthetist" class="block text-xs font-extrabold glass-text-secondary mb-1">마취의</label>
               <input id="m-f-anesthetist" data-sync-input="f-anesthetist" type="text" placeholder="예: 이테크" class="m-input w-full rounded-xl px-3 py-2 font-bold" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <div class="text-xs font-extrabold text-[#4E3A2C] mb-1.5">흡입마취제</div>
+              <div class="text-xs font-extrabold glass-text-secondary mb-1.5">흡입마취제</div>
               <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" data-sync-check="inh-iso" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold border">ISO</button>
-                <button type="button" data-sync-check="inh-sevo" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold border">SEVO</button>
+                <button type="button" data-sync-check="inh-iso" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold glass-pill-idle">ISO</button>
+                <button type="button" data-sync-check="inh-sevo" class="m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold glass-pill-idle">SEVO</button>
               </div>
             </div>
             <div>
-              <label for="m-f-tube-size" class="block text-xs font-extrabold text-[#4E3A2C] mb-1.5">기관튜브 ID (mm)</label>
+              <label for="m-f-tube-size" class="block text-xs font-extrabold glass-text-secondary mb-1.5">기관튜브 ID (mm)</label>
               <input id="m-f-tube-size" data-sync-input="f-tube-size" type="text" inputmode="decimal" placeholder="예: 4.5" class="m-input w-full rounded-xl px-3 py-2 font-bold tabular-nums" />
             </div>
           </div>
 
           <div>
-            <label for="m-f-remarks" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">특이사항 / 비고 (REMARKS)</label>
+            <label for="m-f-remarks" class="block text-xs font-extrabold glass-text-secondary mb-1">특이사항 / 비고 (REMARKS)</label>
             <textarea id="m-f-remarks" data-sync-input="f-remarks" rows="3" placeholder="수술 중 특이사항, 추가 투약, 혈압 변화 등..." class="m-input w-full rounded-xl px-3 py-2 font-semibold leading-relaxed resize-y"></textarea>
           </div>
         </div>
       </div>
 
       <!-- PANE: 5-MIN VITALS ENTRY (Panel 2) -->
-      <div id="pane-vitals" class="bg-[#FFFDF9] rounded-2xl border border-[#DFD2C0] shadow-xs p-4 space-y-3.5">
+      <div id="pane-vitals" class="glass-panel rounded-2xl p-4 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm sm:text-base font-extrabold text-[#3D2516] flex items-center gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold glass-text-heading flex items-center gap-2">
             <span class="w-1.5 h-5 rounded-full bg-[#B4533C]"></span>
             5분 간격 바이탈 기록
           </h2>
-          <span id="slot-clock-label" class="text-xs sm:text-sm font-extrabold px-3 py-1 rounded-lg bg-[#7C5233] text-[#FFFDF9] tabular-nums shadow-xs">16:05 (+0분)</span>
+          <span id="slot-clock-label" class="text-xs sm:text-sm font-extrabold px-3 py-1 rounded-xl glass-btn-primary tabular-nums whitespace-nowrap">16:05 (+0분)</span>
         </div>
 
         <!-- Recorded Slots Quick Jump Strip -->
         <div class="space-y-1">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-[#6E5442]">기록된 타임라인 (클릭/탭하여 이동)</span>
-            <span id="slot-recorded-count" class="text-[11px] font-extrabold text-[#7C5233] tabular-nums">0 / 36칸</span>
+            <span class="text-[11px] font-bold glass-text-muted">기록된 타임라인 (클릭/탭하여 이동)</span>
+            <span id="slot-recorded-count" class="text-[11px] font-extrabold glass-text-accent tabular-nums">0 / 36칸</span>
           </div>
           <div class="flex items-center gap-1">
-            <button id="btn-timeline-left" type="button" aria-label="타임라인 왼쪽으로" class="shrink-0 w-7 h-[34px] rounded-lg bg-[#F3EAE0] hover:bg-[#E8D9C8] border border-[#D4BFA8] text-[#4E3A2C] font-extrabold text-sm flex items-center justify-center cursor-pointer">‹</button>
+            <button id="btn-timeline-left" type="button" aria-label="타임라인 왼쪽으로" class="shrink-0 w-7 h-[34px] rounded-xl glass-pill-idle font-extrabold text-sm flex items-center justify-center cursor-pointer">‹</button>
             <div id="slot-timeline-strip" class="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-            <button id="btn-timeline-right" type="button" aria-label="타임라인 오른쪽으로" class="shrink-0 w-7 h-[34px] rounded-lg bg-[#F3EAE0] hover:bg-[#E8D9C8] border border-[#D4BFA8] text-[#4E3A2C] font-extrabold text-sm flex items-center justify-center cursor-pointer">›</button>
+            <button id="btn-timeline-right" type="button" aria-label="타임라인 오른쪽으로" class="shrink-0 w-7 h-[34px] rounded-xl glass-pill-idle font-extrabold text-sm flex items-center justify-center cursor-pointer">›</button>
           </div>
         </div>
 
         <!-- Slot Navigator (-5m / select / +5m) -->
         <div class="flex items-center gap-2">
-          <button id="btn-slot-prev" type="button" class="min-h-[44px] px-3.5 rounded-xl text-sm font-extrabold bg-[#F3EAE0] border border-[#D4BFA8] text-[#3D2516] hover:bg-[#E8D9C8] active:scale-[0.98] transition cursor-pointer shrink-0">-5분</button>
+          <button id="btn-slot-prev" type="button" class="min-h-[44px] px-3.5 rounded-xl text-sm font-extrabold glass-pill-idle cursor-pointer shrink-0 whitespace-nowrap">-5분</button>
           <select id="ctrl-slot" class="m-input flex-1 rounded-xl px-3 py-2 font-extrabold tabular-nums"></select>
-          <button id="btn-slot-next" type="button" class="min-h-[44px] px-3.5 rounded-xl text-sm font-extrabold bg-[#F3EAE0] border border-[#D4BFA8] text-[#3D2516] hover:bg-[#E8D9C8] active:scale-[0.98] transition cursor-pointer shrink-0">+5분</button>
+          <button id="btn-slot-next" type="button" class="min-h-[44px] px-3.5 rounded-xl text-sm font-extrabold glass-pill-idle cursor-pointer shrink-0 whitespace-nowrap">+5분</button>
         </div>
 
         <!-- High-Contrast Carry / Recorded Status Banner -->
-        <div id="carry-banner-wrap" class="flex items-start gap-2 px-3 py-2 rounded-xl bg-[#F5EFE6] border border-[#DFD2C0]">
-          <span id="carry-status-badge" class="shrink-0 mt-0.5 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#7C5233] text-[#FFFDF9]">안내</span>
-          <div id="carry-banner" class="text-xs font-semibold text-[#4E3A2C] leading-snug">
+        <div id="carry-banner-wrap" class="flex items-start gap-2 px-3 py-2 rounded-xl glass-subpanel">
+          <span id="carry-status-badge" class="shrink-0 mt-0.5 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#7C5233] text-[#FFFDF9] whitespace-nowrap">안내</span>
+          <div id="carry-banner" class="text-xs font-semibold glass-text-secondary leading-snug">
             직전 5분 데이터가 유지됩니다. 바뀐 수치만 수정 후 기록하세요.
           </div>
         </div>
@@ -532,52 +935,52 @@
         <!-- Main 4 Vitals: 2x2 on mobile, 4-col on sm+ -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div>
-            <label for="v-inh" class="flex items-center justify-between text-xs font-extrabold text-[#3D2B1F] mb-1">
+            <label for="v-inh" class="flex items-center justify-between text-xs font-extrabold glass-text-heading mb-1">
               <span>흡입마취</span>
-              <span class="text-[11px] font-bold text-[#7D6859]">%</span>
+              <span class="text-[11px] font-bold glass-text-muted">%</span>
             </label>
             <input id="v-inh" type="number" inputmode="decimal" step="0.25" min="0" max="3.5" placeholder="2.0" class="m-input w-full rounded-xl px-3 py-2 text-lg font-extrabold tabular-nums text-center" />
           </div>
           <div>
-            <label for="v-pulse" class="flex items-center justify-between text-xs font-extrabold text-[#3D2B1F] mb-1">
+            <label for="v-pulse" class="flex items-center justify-between text-xs font-extrabold glass-text-heading mb-1">
               <span>● Pulse</span>
-              <span class="text-[11px] font-bold text-[#7D6859]">bpm</span>
+              <span class="text-[11px] font-bold glass-text-muted">bpm</span>
             </label>
             <input id="v-pulse" type="number" inputmode="numeric" step="1" min="10" max="300" placeholder="120" class="m-input w-full rounded-xl px-3 py-2 text-lg font-extrabold tabular-nums text-center" />
           </div>
           <div>
-            <label for="v-resp" class="flex items-center justify-between text-xs font-extrabold text-[#3D2B1F] mb-1">
+            <label for="v-resp" class="flex items-center justify-between text-xs font-extrabold glass-text-heading mb-1">
               <span>○ Resp</span>
-              <span class="text-[11px] font-bold text-[#7D6859]">/min</span>
+              <span class="text-[11px] font-bold glass-text-muted">/min</span>
             </label>
             <input id="v-resp" type="number" inputmode="numeric" step="1" min="5" max="100" placeholder="16" class="m-input w-full rounded-xl px-3 py-2 text-lg font-extrabold tabular-nums text-center" />
           </div>
           <div>
-            <label for="v-etco2" class="flex items-center justify-between text-xs font-extrabold text-[#3D2B1F] mb-1">
+            <label for="v-etco2" class="flex items-center justify-between text-xs font-extrabold glass-text-heading mb-1">
               <span>⨉ EtCO₂</span>
-              <span class="text-[11px] font-bold text-[#7D6859]">mmHg</span>
+              <span class="text-[11px] font-bold glass-text-muted">mmHg</span>
             </label>
             <input id="v-etco2" type="number" inputmode="numeric" step="1" min="10" max="90" placeholder="40" class="m-input w-full rounded-xl px-3 py-2 text-lg font-extrabold tabular-nums text-center" />
           </div>
         </div>
 
-        <!-- Blood Pressure Group -->
-        <div class="rounded-xl bg-[#F7F1E8] border border-[#E2D4C3] p-2.5 space-y-1.5">
+        <!-- Blood Pressure Group (2nd-tier nested glass card) -->
+        <div class="rounded-2xl glass-subpanel p-2.5 space-y-1.5">
           <div class="flex items-center justify-between px-0.5">
-            <span class="text-xs font-extrabold text-[#4E3A2C]">혈압 (Blood Pressure)</span>
-            <span class="text-[11px] font-bold text-[#7D6859]">mmHg</span>
+            <span class="text-xs font-extrabold glass-text-secondary">혈압 (Blood Pressure)</span>
+            <span class="text-[11px] font-bold glass-text-muted">mmHg</span>
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <label for="v-sys" class="block text-xs font-extrabold text-[#3D2B1F] mb-1 text-center">∨ Sys</label>
+              <label for="v-sys" class="block text-xs font-extrabold glass-text-heading mb-1 text-center">∨ Sys</label>
               <input id="v-sys" type="number" inputmode="numeric" step="1" min="10" max="220" placeholder="105" class="m-input w-full rounded-xl px-2 py-2 text-lg font-extrabold tabular-nums text-center" />
             </div>
             <div>
-              <label for="v-mean" class="block text-xs font-extrabold text-[#7C5233] mb-1 text-center">― MAP</label>
+              <label for="v-mean" class="block text-xs font-extrabold glass-text-accent mb-1 text-center">― MAP</label>
               <input id="v-mean" type="number" inputmode="numeric" step="1" min="10" max="200" placeholder="72" class="m-input w-full rounded-xl px-2 py-2 text-lg font-extrabold tabular-nums text-center" />
             </div>
             <div>
-              <label for="v-dia" class="block text-xs font-extrabold text-[#3D2B1F] mb-1 text-center">∧ Dia</label>
+              <label for="v-dia" class="block text-xs font-extrabold glass-text-heading mb-1 text-center">∧ Dia</label>
               <input id="v-dia" type="number" inputmode="numeric" step="1" min="10" max="180" placeholder="58" class="m-input w-full rounded-xl px-2 py-2 text-lg font-extrabold tabular-nums text-center" />
             </div>
           </div>
@@ -586,34 +989,34 @@
         <!-- 15-min Block Vitals: 3 + 2 on mobile, 5-col on sm+ -->
         <div class="grid grid-cols-6 sm:grid-cols-5 gap-2">
           <div class="col-span-2 sm:col-span-1">
-            <label for="v-fluid" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">Fluids</label>
+            <label for="v-fluid" class="block text-xs font-extrabold glass-text-secondary mb-1">Fluids</label>
             <input id="v-fluid" type="text" inputmode="decimal" placeholder="60" class="m-input w-full rounded-xl px-2 py-2 text-base font-bold text-center tabular-nums" />
           </div>
           <div class="col-span-2 sm:col-span-1">
-            <label for="v-temp" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">Temp (°C)</label>
+            <label for="v-temp" class="block text-xs font-extrabold glass-text-secondary mb-1">Temp (°C)</label>
             <input id="v-temp" type="text" inputmode="decimal" placeholder="38.1" class="m-input w-full rounded-xl px-2 py-2 text-base font-bold text-center tabular-nums" />
           </div>
           <div class="col-span-2 sm:col-span-1">
-            <label for="v-crt" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">C.R.T.</label>
+            <label for="v-crt" class="block text-xs font-extrabold glass-text-secondary mb-1">C.R.T.</label>
             <input id="v-crt" type="text" placeholder="<2" class="m-input w-full rounded-xl px-2 py-2 text-base font-bold text-center" />
           </div>
           <div class="col-span-3 sm:col-span-1">
-            <label for="v-spo2" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">SpO₂ (%)</label>
+            <label for="v-spo2" class="block text-xs font-extrabold glass-text-secondary mb-1">SpO₂ (%)</label>
             <input id="v-spo2" type="text" inputmode="numeric" placeholder="99" class="m-input w-full rounded-xl px-2 py-2 text-base font-bold text-center tabular-nums" />
           </div>
           <div class="col-span-3 sm:col-span-1">
-            <label for="v-o2" class="block text-xs font-extrabold text-[#4E3A2C] mb-1">O₂ (L/m)</label>
+            <label for="v-o2" class="block text-xs font-extrabold glass-text-secondary mb-1">O₂ (L/m)</label>
             <input id="v-o2" type="text" inputmode="decimal" placeholder="1.0" class="m-input w-full rounded-xl px-2 py-2 text-base font-bold text-center tabular-nums" />
           </div>
         </div>
 
         <!-- Surgery Event Markers -->
         <div class="grid grid-cols-2 gap-2 pt-0.5">
-          <label class="m-chip-toggle flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-[#D8C9B6] bg-[#FAF6F0] text-sm font-extrabold text-[#3D2516] cursor-pointer select-none has-[:checked]:bg-[#EFE3D4] has-[:checked]:border-[#7C5233]">
+          <label class="m-chip-toggle glass-check-pill flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-extrabold cursor-pointer select-none whitespace-nowrap">
             <input id="v-surg-start" type="checkbox" class="w-4 h-4 accent-[#7C5233]" />
             <span>⊙ 수술 시작</span>
           </label>
-          <label class="m-chip-toggle flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-[#D8C9B6] bg-[#FAF6F0] text-sm font-extrabold text-[#3D2516] cursor-pointer select-none has-[:checked]:bg-[#EFE3D4] has-[:checked]:border-[#7C5233]">
+          <label class="m-chip-toggle glass-check-pill flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-extrabold cursor-pointer select-none whitespace-nowrap">
             <input id="v-surg-end" type="checkbox" class="w-4 h-4 accent-[#7C5233]" />
             <span>⊗ 수술 종료</span>
           </label>
@@ -621,10 +1024,10 @@
 
         <!-- Primary Action Buttons -->
         <div class="flex items-center gap-2 pt-1">
-          <button id="btn-del-slot" type="button" class="min-h-[48px] px-4 rounded-xl text-sm font-extrabold text-[#963C2E] bg-[#FAF0EB] hover:bg-[#F2DDD4] active:scale-[0.98] border border-[#E5C5B8] transition cursor-pointer shrink-0">
+          <button id="btn-del-slot" type="button" class="min-h-[48px] px-4 rounded-xl text-sm font-extrabold glass-btn-danger cursor-pointer shrink-0 whitespace-nowrap">
             칸 삭제
           </button>
-          <button id="btn-plot-slot" type="button" class="min-h-[48px] flex-1 px-4 rounded-xl text-base font-extrabold bg-[#7C5233] hover:bg-[#664228] active:scale-[0.99] text-[#FFFDF9] shadow-sm transition cursor-pointer">
+          <button id="btn-plot-slot" type="button" class="min-h-[48px] flex-1 px-4 rounded-xl text-base font-extrabold glass-btn-primary cursor-pointer whitespace-nowrap">
             차트에 기록 (+5분)
           </button>
         </div>
@@ -634,15 +1037,15 @@
     <!-- RIGHT: ACTIVE EDITABLE A4 ANESTHESIA RECORD (Tab 3 on mobile) -->
     <div id="pane-chart" class="w-full min-w-0 flex flex-col items-stretch xl:items-center">
       <!-- Chart Zoom & Tip Bar (Mobile + Desktop) -->
-      <div id="chart-zoom-bar" class="no-print w-full max-w-[960px] mb-3 rounded-2xl bg-[#FFFDF9] border border-[#DFD2C0] p-2.5 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+      <div id="chart-zoom-bar" class="no-print w-full max-w-[960px] mb-3 rounded-2xl glass-panel p-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="hidden sm:inline text-xs font-extrabold text-[#5C4535] mr-1">차트 배율</span>
-          <button type="button" data-zoom="fit" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#7C5233] text-[#FFFDF9]">화면 맞춤</button>
-          <button type="button" data-zoom="1" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#F3EAE0] text-[#4E3A2C] border border-[#D8C8B4]">100%</button>
-          <button type="button" data-zoom="1.25" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#F3EAE0] text-[#4E3A2C] border border-[#D8C8B4]">125%</button>
-          <button type="button" data-zoom="1.5" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#F3EAE0] text-[#4E3A2C] border border-[#D8C8B4]">150%</button>
+          <span class="hidden sm:inline text-xs font-extrabold glass-text-secondary mr-1">차트 배율</span>
+          <button type="button" data-zoom="fit" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold cursor-pointer glass-btn-primary whitespace-nowrap">화면 맞춤</button>
+          <button type="button" data-zoom="1" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold cursor-pointer glass-pill-idle whitespace-nowrap">100%</button>
+          <button type="button" data-zoom="1.25" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold cursor-pointer glass-pill-idle whitespace-nowrap">125%</button>
+          <button type="button" data-zoom="1.5" class="chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold cursor-pointer glass-pill-idle whitespace-nowrap">150%</button>
         </div>
-        <span class="text-[11px] font-bold text-[#6E5442]">그래프 기호 위아래 드래그로 수치 조절</span>
+        <span class="text-[11px] font-bold glass-text-muted">그래프 기호 위아래 드래그로 수치 조절</span>
       </div>
 
       <div id="chart-scroll-container" class="w-full overflow-x-auto pb-2">
@@ -954,28 +1357,28 @@
   </div>
 
   <!-- MOBILE BOTTOM NAVIGATION BAR (< xl, Hidden on Print) -->
-  <nav id="mobile-bottom-nav" class="no-print xl:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 backdrop-blur border-t border-[#DFD2C0] shadow-[0_-4px_20px_rgba(44,33,27,0.08)]" aria-label="모바일 주요 메뉴">
+  <nav id="mobile-bottom-nav" class="no-print xl:hidden fixed bottom-0 left-0 right-0 z-40 glass-nav" aria-label="모바일 주요 메뉴">
     <div class="grid grid-cols-3 max-w-lg mx-auto px-2 pt-1.5 pb-1.5 gap-1">
-      <button type="button" data-tab="patient" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer bg-[#F3EAE0] text-[#5C3A21] font-extrabold">
+      <button type="button" data-tab="patient" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer glass-nav-active font-extrabold">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
-        <span class="text-xs leading-tight">환자 · 약물</span>
-        <span class="text-[10px] font-semibold text-[#7C5233] leading-tight">기본/전처치</span>
+        <span class="text-xs leading-tight whitespace-nowrap">환자 · 약물</span>
+        <span class="text-[10px] font-semibold glass-text-accent leading-tight">기본/전처치</span>
       </button>
-      <button type="button" data-tab="vitals" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer text-[#6E5442] font-bold hover:bg-[#F7F1E8]">
+      <button type="button" data-tab="vitals" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer glass-nav-idle font-bold">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2.5-6 4 12 2.5-6H21" />
         </svg>
-        <span class="text-xs leading-tight">바이탈 입력</span>
-        <span id="nav-vitals-sub" class="text-[10px] font-bold text-[#8B7360] tabular-nums leading-tight">16:05</span>
+        <span class="text-xs leading-tight whitespace-nowrap">바이탈 입력</span>
+        <span id="nav-vitals-sub" class="text-[10px] font-bold glass-text-muted tabular-nums leading-tight">16:05</span>
       </button>
-      <button type="button" data-tab="chart" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer text-[#6E5442] font-bold hover:bg-[#F7F1E8]">
+      <button type="button" data-tab="chart" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer glass-nav-idle font-bold">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm0 5h16M9 4v16" />
         </svg>
-        <span class="text-xs leading-tight">차트 보기</span>
-        <span id="nav-chart-sub" class="text-[10px] font-semibold text-[#8B7360] tabular-nums leading-tight">A4 · 1장</span>
+        <span class="text-xs leading-tight whitespace-nowrap">차트 보기</span>
+        <span id="nav-chart-sub" class="text-[10px] font-semibold glass-text-muted tabular-nums leading-tight">A4 · 1장</span>
       </button>
     </div>
   </nav>
@@ -984,63 +1387,63 @@
   <div id="print-all-pages"></div>
 
   <!-- PRINT / EXPORT MODAL (A4 Print / Save as PDF / Save as PNG) -->
-  <div id="print-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="print-modal-title">
-    <div class="w-full max-w-md rounded-2xl bg-[#FFFDF9] border border-[#DFD2C0] shadow-2xl overflow-hidden">
-      <div class="flex items-center justify-between px-4 py-3.5 border-b border-[#EFE7DC] bg-[#F7F1E8]">
+  <div id="print-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center glass-modal-overlay p-4" role="dialog" aria-modal="true" aria-labelledby="print-modal-title">
+    <div class="w-full max-w-md rounded-2xl glass-modal-card overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 glass-modal-header">
         <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-lg bg-[#7C5233] text-[#FFFDF9] flex items-center justify-center">
+          <span class="w-7 h-7 rounded-xl glass-btn-primary flex items-center justify-center">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
           </span>
           <div>
-            <h3 id="print-modal-title" class="text-sm sm:text-base font-extrabold text-[#2C211B] leading-tight">인쇄 및 파일 저장</h3>
-            <p id="print-modal-page-info" class="text-[11px] font-semibold text-[#6E5442] leading-tight">현재 총 1장 작성됨</p>
+            <h3 id="print-modal-title" class="text-sm sm:text-base font-extrabold glass-text-heading leading-tight">인쇄 및 파일 저장</h3>
+            <p id="print-modal-page-info" class="text-[11px] font-semibold glass-text-muted leading-tight">현재 총 1장 작성됨</p>
           </div>
         </div>
-        <button id="btn-close-print" type="button" aria-label="닫기" class="w-8 h-8 rounded-lg flex items-center justify-center text-[#5C4535] hover:bg-[#EFE7DC] font-bold cursor-pointer">✕</button>
+        <button id="btn-close-print" type="button" aria-label="닫기" class="w-8 h-8 rounded-xl flex items-center justify-center glass-pill-idle font-bold cursor-pointer">✕</button>
       </div>
 
       <div class="p-4 space-y-2.5">
         <!-- 1. A4 Print -->
-        <button id="btn-do-print" type="button" class="print-opt-btn w-full text-left rounded-xl bg-[#FAF6F0] hover:bg-[#F2E9DC] active:scale-[0.99] border border-[#D8C8B4] p-3.5 flex items-center gap-3.5 transition cursor-pointer">
-          <span class="w-11 h-11 rounded-xl bg-[#7C5233] text-[#FFFDF9] flex items-center justify-center shrink-0 shadow-xs">
+        <button id="btn-do-print" type="button" class="print-opt-btn w-full text-left rounded-2xl glass-pill-idle p-3.5 flex items-center gap-3.5 cursor-pointer">
+          <span class="w-11 h-11 rounded-xl glass-btn-primary flex items-center justify-center shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
           </span>
           <div class="min-w-0 flex-1">
-            <div class="text-sm font-extrabold text-[#2C211B]">A4로 인쇄</div>
-            <div class="text-xs font-medium text-[#6E5442] mt-0.5">프린터로 A4 용지에 맞춰 바로 출력합니다.</div>
+            <div class="text-sm font-extrabold glass-text-heading">A4로 인쇄</div>
+            <div class="text-xs font-medium glass-text-muted mt-0.5">프린터로 A4 용지에 맞춰 바로 출력합니다.</div>
           </div>
-          <span class="text-[#8B7360] font-extrabold text-base shrink-0">›</span>
+          <span class="glass-text-muted font-extrabold text-base shrink-0">›</span>
         </button>
 
         <!-- 2. Save as PDF -->
-        <button id="btn-export-pdf" type="button" class="print-opt-btn w-full text-left rounded-xl bg-[#FDF5F3] hover:bg-[#F7E7E2] active:scale-[0.99] border border-[#E5C5BC] p-3.5 flex items-center gap-3.5 transition cursor-pointer">
-          <span class="w-11 h-11 rounded-xl bg-[#A44232] text-[#FFFDF9] flex items-center justify-center shrink-0 shadow-xs font-extrabold text-xs tracking-tight">
+        <button id="btn-export-pdf" type="button" class="print-opt-btn w-full text-left rounded-2xl glass-card-pdf hover:-translate-y-0.5 p-3.5 flex items-center gap-3.5 cursor-pointer">
+          <span class="w-11 h-11 rounded-xl bg-[#B4533C] text-[#FFFDF9] flex items-center justify-center shrink-0 shadow-xs font-extrabold text-xs tracking-tight" style="box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);">
             PDF
           </span>
           <div class="min-w-0 flex-1">
-            <div class="text-sm font-extrabold text-[#2C211B]">PDF로 저장</div>
-            <div class="text-xs font-medium text-[#6E5442] mt-0.5">전체 장을 A4 규격 PDF 파일(.pdf)로 다운로드합니다.</div>
+            <div class="text-sm font-extrabold glass-text-heading">PDF로 저장</div>
+            <div class="text-xs font-medium glass-text-muted mt-0.5">전체 장을 A4 규격 PDF 파일(.pdf)로 다운로드합니다.</div>
           </div>
-          <span class="text-[#A44232] font-extrabold text-base shrink-0">›</span>
+          <span class="text-[#B4533C] font-extrabold text-base shrink-0">›</span>
         </button>
 
         <!-- 3. Save as PNG -->
-        <button id="btn-export-png" type="button" class="print-opt-btn w-full text-left rounded-xl bg-[#F2F6F1] hover:bg-[#E5EFE3] active:scale-[0.99] border border-[#C6D8C3] p-3.5 flex items-center gap-3.5 transition cursor-pointer">
-          <span class="w-11 h-11 rounded-xl bg-[#3D5E3A] text-[#FFFDF9] flex items-center justify-center shrink-0 shadow-xs font-extrabold text-xs tracking-tight">
+        <button id="btn-export-png" type="button" class="print-opt-btn w-full text-left rounded-2xl glass-card-safe hover:-translate-y-0.5 p-3.5 flex items-center gap-3.5 cursor-pointer">
+          <span class="w-11 h-11 rounded-xl bg-[#5A7D56] text-[#FFFDF9] flex items-center justify-center shrink-0 shadow-xs font-extrabold text-xs tracking-tight" style="box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);">
             PNG
           </span>
           <div class="min-w-0 flex-1">
-            <div class="text-sm font-extrabold text-[#2C211B]">PNG로 저장</div>
-            <div class="text-xs font-medium text-[#6E5442] mt-0.5">고해상도 이미지(.png)로 저장해 공유·보관합니다.</div>
+            <div class="text-sm font-extrabold glass-text-heading">PNG로 저장</div>
+            <div class="text-xs font-medium glass-text-muted mt-0.5">고해상도 이미지(.png)로 저장해 공유·보관합니다.</div>
           </div>
-          <span class="text-[#3D5E3A] font-extrabold text-base shrink-0">›</span>
+          <span class="text-[#5A7D56] font-extrabold text-base shrink-0">›</span>
         </button>
 
-        <div id="print-export-status" class="hidden items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#F5EFE6] border border-[#DFD2C0] text-xs font-extrabold text-[#5C3A21]">
+        <div id="print-export-status" class="hidden items-center justify-center gap-2 py-2.5 px-3 rounded-xl glass-subpanel text-xs font-extrabold glass-text-secondary">
           <span class="inline-block w-3.5 h-3.5 border-2 border-[#7C5233] border-t-transparent rounded-full animate-spin"></span>
           <span id="print-export-status-text">차트 변환 중...</span>
         </div>
@@ -1049,47 +1452,47 @@
   </div>
 
   <!-- UNIFIED SAVE MODAL (Preset Save/Load + Multi-Sheet Excel Save) -->
-  <div id="save-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
-    <div class="w-full max-w-lg rounded-2xl bg-[#FFFDF9] border border-[#E6DCCE] shadow-2xl overflow-hidden">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-[#EFE7DC] bg-[#F7F1E8]">
-        <h3 class="text-sm font-extrabold text-[#2C211B]">마취 차트 저장 (프리셋 / 엑셀)</h3>
-        <button id="btn-close-save" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-[#7D6859] hover:bg-[#EFE7DC] cursor-pointer">✕</button>
+  <div id="save-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center glass-modal-overlay p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg rounded-2xl glass-modal-card overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 glass-modal-header">
+        <h3 class="text-sm font-extrabold glass-text-heading">마취 차트 저장 (프리셋 / 엑셀)</h3>
+        <button id="btn-close-save" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center glass-pill-idle cursor-pointer">✕</button>
       </div>
 
       <div class="p-4 space-y-4">
-        <div class="rounded-xl bg-[#F1F5EF] border border-[#C8D8C4] p-3.5 flex items-center justify-between gap-3">
+        <div class="rounded-2xl glass-card-safe p-3.5 flex items-center justify-between gap-3">
           <div>
-            <div class="text-xs font-extrabold text-[#284226]">엑셀 파일(.xlsx)로 저장</div>
-            <div id="excel-page-desc" class="text-[11px] text-[#4E6E4B] mt-0.5">작성된 모든 장을 각 시트(Page 1, 2...)로 나누어 저장합니다.</div>
+            <div class="text-xs font-extrabold glass-safe-title">엑셀 파일(.xlsx)로 저장</div>
+            <div id="excel-page-desc" class="text-[11px] glass-safe-sub mt-0.5">작성된 모든 장을 각 시트(Page 1, 2...)로 나누어 저장합니다.</div>
           </div>
-          <button id="btn-export-xlsx" type="button" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-[#3D5E3A] hover:bg-[#2F4A2D] text-[#FFFDF9] shrink-0 cursor-pointer">
+          <button id="btn-export-xlsx" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#5A7D56] hover:bg-[#496745] text-[#FFFDF9] shrink-0 cursor-pointer whitespace-nowrap transition hover:-translate-y-0.5" style="box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);">
             엑셀 저장
           </button>
         </div>
 
-        <div class="rounded-xl bg-[#FAF6F0] border border-[#E6DCCE] p-3.5 space-y-3">
+        <div class="rounded-2xl glass-subpanel p-3.5 space-y-3">
           <div>
-            <div class="text-xs font-extrabold text-[#5C3A21]">프리셋으로 저장 / 불러오기 (전체 장 포함)</div>
-            <div class="text-[11px] text-[#7D6859] mt-0.5">자주 쓰는 프로토콜이나 다중 페이지 차트를 통째로 보관·불러옵니다.</div>
+            <div class="text-xs font-extrabold glass-text-heading">프리셋으로 저장 / 불러오기 (전체 장 포함)</div>
+            <div class="text-[11px] glass-text-muted mt-0.5">자주 쓰는 프로토콜이나 다중 페이지 차트를 통째로 보관·불러옵니다.</div>
           </div>
 
           <div class="flex gap-2">
             <input id="preset-name-input" type="text" placeholder="프리셋 이름 (예: 보리 OHE / 개 표준 중성화)"
-              class="flex-1 rounded-lg bg-[#FFFDF9] border border-[#D8C9B6] px-3 py-2 text-xs font-bold text-[#2C211B] focus:outline-none focus:ring-2 focus:ring-[#8C5A3C]" />
-            <button id="btn-save-preset" type="button" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-[#7C5233] hover:bg-[#664228] text-[#FFFDF9] cursor-pointer whitespace-nowrap">
+              class="m-input flex-1 rounded-xl px-3 py-2 text-xs font-bold" style="min-height: 40px; font-size: 14px;" />
+            <button id="btn-save-preset" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold glass-btn-primary cursor-pointer whitespace-nowrap">
               프리셋 저장
             </button>
           </div>
 
           <div id="preset-list" class="max-h-44 overflow-y-auto space-y-1.5"></div>
 
-          <div class="pt-2 border-t border-[#E6DCCE] flex items-center justify-between gap-2">
-            <span class="text-[10.5px] text-[#7D6859]">다른 PC 공유용 JSON 백업</span>
+          <div class="pt-2 border-t glass-divider flex items-center justify-between gap-2">
+            <span class="text-[10.5px] glass-text-muted">다른 PC 공유용 JSON 백업</span>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button id="btn-export-json" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#EFE3D4] hover:bg-[#E4D1BC] text-[#5C3A21] border border-[#DECBB7] cursor-pointer">
+              <button id="btn-export-json" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold glass-pill-ind cursor-pointer whitespace-nowrap">
                 JSON 내보내기
               </button>
-              <label class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#FFFDF9] hover:bg-[#EFE7DC] text-[#4F3D31] border border-[#D8C9B6] cursor-pointer">
+              <label class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold glass-pill-idle cursor-pointer whitespace-nowrap">
                 JSON 불러오기
                 <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
               </label>
@@ -1101,49 +1504,49 @@
   </div>
 
   <!-- PWA Install Guide Modal -->
-  <div id="install-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md rounded-2xl bg-[#FFFDF9] border border-[#E6DCCE] shadow-2xl overflow-hidden">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-[#EFE7DC] bg-[#F7F1E8]">
+  <div id="install-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center glass-modal-overlay p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md rounded-2xl glass-modal-card overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 glass-modal-header">
         <div class="flex items-center gap-2">
-          <span class="w-6 h-6 rounded-md bg-[#7C5233] text-[#FFFDF9] flex items-center justify-center">
+          <span class="w-7 h-7 rounded-xl glass-btn-primary flex items-center justify-center">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
             </svg>
           </span>
-          <h3 class="text-sm font-extrabold text-[#2C211B]">홈 화면에 앱으로 설치</h3>
+          <h3 class="text-sm font-extrabold glass-text-heading">홈 화면에 앱으로 설치</h3>
         </div>
-        <button id="btn-close-install" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-[#7D6859] hover:bg-[#EFE7DC] cursor-pointer">✕</button>
+        <button id="btn-close-install" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center glass-pill-idle cursor-pointer">✕</button>
       </div>
       <div class="p-4 space-y-3">
-        <div id="native-install-box" class="hidden rounded-xl bg-[#F3EAE0] border border-[#DECBB7] p-3 text-center space-y-2">
-          <p class="text-xs font-semibold text-[#5C3A21]">이 기기에서는 버튼 한 번으로 바로 설치할 수 있습니다.</p>
-          <button id="btn-native-install" type="button" class="w-full py-2 rounded-lg text-xs font-extrabold bg-[#7C5233] hover:bg-[#664228] text-[#FFFDF9] transition cursor-pointer">
+        <div id="native-install-box" class="hidden rounded-2xl glass-subpanel p-3 text-center space-y-2">
+          <p class="text-xs font-semibold glass-text-secondary">이 기기에서는 버튼 한 번으로 바로 설치할 수 있습니다.</p>
+          <button id="btn-native-install" type="button" class="w-full py-2.5 rounded-xl text-xs font-extrabold glass-btn-primary cursor-pointer">
             지금 홈 화면에 앱 설치하기
           </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#EFE7DC]">
-          <button id="tab-ios" type="button" class="py-1.5 rounded-md text-xs font-bold transition cursor-pointer bg-[#FFFDF9] text-[#6B4423] shadow-xs">iPhone / iPad (Safari)</button>
-          <button id="tab-android" type="button" class="py-1.5 rounded-md text-xs font-bold transition cursor-pointer text-[#6B5647]">Android (Chrome/삼성)</button>
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl glass-subpanel">
+          <button id="tab-ios" type="button" class="py-1.5 rounded-lg text-xs font-bold transition cursor-pointer glass-btn-primary">iPhone / iPad (Safari)</button>
+          <button id="tab-android" type="button" class="py-1.5 rounded-lg text-xs font-bold transition cursor-pointer glass-text-muted">Android (Chrome/삼성)</button>
         </div>
 
-        <div id="guide-ios" class="space-y-2 text-xs text-[#4F3D31]">
-          <div class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#F7F1E8]">
+        <div id="guide-ios" class="space-y-2 text-xs glass-text-secondary">
+          <div class="flex items-start gap-2.5 p-2.5 rounded-xl glass-subpanel">
             <span class="w-5 h-5 rounded-full bg-[#7C5233] text-[#FFFDF9] text-[11px] font-extrabold flex items-center justify-center shrink-0">1</span>
             <p class="leading-relaxed"><strong>Safari</strong>에서 페이지를 연 뒤 하단(또는 상단)의 <strong>공유 버튼(□↑)</strong>을 누릅니다.</p>
           </div>
-          <div class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#F7F1E8]">
+          <div class="flex items-start gap-2.5 p-2.5 rounded-xl glass-subpanel">
             <span class="w-5 h-5 rounded-full bg-[#7C5233] text-[#FFFDF9] text-[11px] font-extrabold flex items-center justify-center shrink-0">2</span>
             <p class="leading-relaxed">아래로 내려 <strong>‘홈 화면에 추가’ → ‘추가’</strong>를 누르면 전체화면 앱으로 실행됩니다.</p>
           </div>
         </div>
 
-        <div id="guide-android" class="hidden space-y-2 text-xs text-[#4F3D31]">
-          <div class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#F7F1E8]">
+        <div id="guide-android" class="hidden space-y-2 text-xs glass-text-secondary">
+          <div class="flex items-start gap-2.5 p-2.5 rounded-xl glass-subpanel">
             <span class="w-5 h-5 rounded-full bg-[#7C5233] text-[#FFFDF9] text-[11px] font-extrabold flex items-center justify-center shrink-0">1</span>
             <p class="leading-relaxed"><strong>Chrome(⋮)</strong> 또는 <strong>삼성 인터넷(≡)</strong> 메뉴를 엽니다.</p>
           </div>
-          <div class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#F7F1E8]">
+          <div class="flex items-start gap-2.5 p-2.5 rounded-xl glass-subpanel">
             <span class="w-5 h-5 rounded-full bg-[#7C5233] text-[#FFFDF9] text-[11px] font-extrabold flex items-center justify-center shrink-0">2</span>
             <p class="leading-relaxed"><strong>‘홈 화면에 추가’</strong> 또는 <strong>‘앱 설치’</strong>를 누르면 홈 화면에서 바로 실행됩니다.</p>
           </div>
@@ -1339,10 +1742,8 @@
         const startStr = p.startTime || '00:00';
         return `
           <button type="button" data-page-idx="${idx}"
-            class="page-tab-btn px-3 min-h-[34px] rounded-lg text-xs font-extrabold transition cursor-pointer whitespace-nowrap tabular-nums ${
-              active
-                ? 'bg-[#7C5233] text-[#FFFDF9] shadow-xs'
-                : 'bg-[#FFFDF9] text-[#4E3A2C] border border-[#D4BFA8] hover:bg-[#EFE3D4]'
+            class="page-tab-btn px-3 min-h-[34px] rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap tabular-nums ${
+              active ? 'glass-btn-primary' : 'glass-pill-idle'
             }">
             ${idx + 1}장 (${startStr}~)
           </button>
@@ -1384,13 +1785,11 @@
         const isAdded = findDrugRowIndex(key) !== -1;
         if (isAdded) {
           btn.textContent = `✓ ${d.name}`;
-          btn.className = 'quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold border transition cursor-pointer bg-[#7C5233] text-[#FFFDF9] border-[#7C5233] shadow-xs';
+          btn.className = 'quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer glass-btn-primary whitespace-nowrap';
         } else {
           btn.textContent = `+ ${d.name}`;
-          const baseCls = d.target === 'induction'
-            ? 'bg-[#EFE3D4] hover:bg-[#E3CEB8] text-[#4A2E1A] border-[#CBAE8E]'
-            : 'bg-[#F5EFE6] hover:bg-[#E8D9C8] text-[#3D2B1F] border-[#D4BFA8]';
-          btn.className = `quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${baseCls}`;
+          const baseCls = d.target === 'induction' ? 'glass-pill-ind' : 'glass-pill-idle';
+          btn.className = `quick-drug-btn m-chip-toggle px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${baseCls}`;
         }
       });
     }
@@ -1661,11 +2060,9 @@
           const clk = formatClock(startMin + i * 5);
           const marker = s.surgStart ? ' ⊙' : (s.surgEnd ? ' ⊗' : '');
           const cls = isSel
-            ? 'bg-[#7C5233] text-[#FFFDF9] border-[#7C5233] shadow-xs'
-            : (hasData
-              ? 'bg-[#EFE3D4] text-[#3D2516] border-[#CDB496]'
-              : 'bg-[#FAF6F0] text-[#7D6859] border-[#E2D6C5]');
-          return `<button type="button" data-jump-slot="${i}" class="slot-chip shrink-0 min-h-[34px] px-2.5 rounded-lg text-xs font-extrabold border tabular-nums transition cursor-pointer ${cls}">${clk}${marker}${hasData && !isSel ? ' ●' : ''}</button>`;
+            ? 'glass-btn-primary'
+            : (hasData ? 'glass-pill-recorded' : 'glass-pill-idle');
+          return `<button type="button" data-jump-slot="${i}" class="slot-chip shrink-0 min-h-[34px] px-2.5 rounded-xl text-xs font-extrabold tabular-nums cursor-pointer whitespace-nowrap ${cls}">${clk}${marker}${hasData && !isSel ? ' ●' : ''}</button>`;
         }).join('');
         const activeChip = strip.querySelector(`[data-jump-slot="${appState.selectedSlot}"]`);
         if (activeChip) {
@@ -1893,20 +2290,20 @@
       const list = getPresets();
       const wrap = document.getElementById('preset-list');
       if (list.length === 0) {
-        wrap.innerHTML = '<div class="text-xs text-[#9A8575] text-center py-5 bg-[#FFFDF9] rounded-lg border border-dashed border-[#D8C9B6]">저장된 프리셋이 없습니다. 위 입력창에 이름을 적어 저장해 보세요.</div>';
+        wrap.innerHTML = '<div class="text-xs glass-text-muted text-center py-5 glass-subpanel rounded-xl border-dashed">저장된 프리셋이 없습니다. 위 입력창에 이름을 적어 저장해 보세요.</div>';
         return;
       }
       wrap.innerHTML = list.map((p, idx) => {
         const pgCount = (p.data && Array.isArray(p.data.pages)) ? p.data.pages.length : 1;
         return `
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#FFFDF9] border border-[#E6DCCE]">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl glass-subpanel">
             <div class="min-w-0">
-              <div class="text-xs font-extrabold text-[#2C211B] truncate">${p.name} <span class="text-[10px] font-bold text-[#7C5233]">(${pgCount}장)</span></div>
-              <div class="text-[10px] text-[#7D6859]">${p.savedAt}</div>
+              <div class="text-xs font-extrabold glass-text-heading truncate">${p.name} <span class="text-[10px] font-bold glass-text-accent">(${pgCount}장)</span></div>
+              <div class="text-[10px] glass-text-muted">${p.savedAt}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-load-preset="${idx}" class="preset-load-btn px-2.5 py-1 rounded text-[11px] font-bold bg-[#7C5233] text-[#FFFDF9] hover:bg-[#664228] cursor-pointer">불러오기</button>
-              <button type="button" data-del-preset="${idx}" class="preset-del-btn px-2 py-1 rounded text-[11px] font-bold bg-[#FAF0EB] text-[#963C2E] border border-[#E5C5B8] hover:bg-[#F2DDD4] cursor-pointer">삭제</button>
+              <button type="button" data-load-preset="${idx}" class="preset-load-btn px-2.5 py-1 rounded-lg text-[11px] font-bold glass-btn-primary cursor-pointer whitespace-nowrap">불러오기</button>
+              <button type="button" data-del-preset="${idx}" class="preset-del-btn px-2.5 py-1 rounded-lg text-[11px] font-bold glass-btn-danger cursor-pointer whitespace-nowrap">삭제</button>
             </div>
           </div>
         `;
@@ -3044,8 +3441,8 @@
       const tabAnd = document.getElementById('tab-android');
       const guideIos = document.getElementById('guide-ios');
       const guideAnd = document.getElementById('guide-android');
-      const activeCls = 'py-1.5 rounded-md text-xs font-bold transition cursor-pointer bg-[#FFFDF9] text-[#6B4423] shadow-xs';
-      const inactiveCls = 'py-1.5 rounded-md text-xs font-bold transition cursor-pointer text-[#6B5647]';
+      const activeCls = 'py-1.5 rounded-lg text-xs font-bold transition cursor-pointer glass-btn-primary';
+      const inactiveCls = 'py-1.5 rounded-lg text-xs font-bold transition cursor-pointer glass-text-muted';
       if (os === 'android') {
         tabAnd.className = activeCls; tabIos.className = inactiveCls;
         guideAnd.classList.remove('hidden'); guideIos.classList.add('hidden');
@@ -3132,18 +3529,14 @@
       document.querySelectorAll('#mobile-patient-card .m-sync-chk-btn').forEach(btn => {
         const target = document.getElementById(btn.dataset.syncCheck);
         const on = !!(target && target.checked);
-        btn.className = `m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-          on
-            ? 'bg-[#7C5233] text-[#FFFDF9] border-[#7C5233] shadow-xs'
-            : 'bg-[#FAF6F0] text-[#4E3A2C] border-[#D4BFA8]'
+        btn.className = `m-sync-chk-btn m-chip-toggle rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap ${
+          on ? 'glass-btn-primary' : 'glass-pill-idle'
         }`;
       });
       document.querySelectorAll('#mobile-patient-card .m-asa-btn').forEach(btn => {
         const on = curPage().asa === btn.dataset.mAsa;
-        btn.className = `m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold border transition cursor-pointer ${
-          on
-            ? 'bg-[#7C5233] text-[#FFFDF9] border-[#7C5233] shadow-xs'
-            : 'bg-[#FAF6F0] text-[#3D2516] border-[#D4BFA8]'
+        btn.className = `m-asa-btn m-chip-toggle rounded-xl text-sm font-extrabold cursor-pointer ${
+          on ? 'glass-btn-primary' : 'glass-pill-idle'
         }`;
       });
       updateHeaderPetSummary();
@@ -3190,10 +3583,8 @@
 
       document.querySelectorAll('.chart-zoom-btn').forEach(btn => {
         const active = btn.dataset.zoom === String(mode);
-        btn.className = `chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-          active
-            ? 'bg-[#7C5233] text-[#FFFDF9] shadow-xs'
-            : 'bg-[#F3EAE0] text-[#4E3A2C] border border-[#D8C8B4]'
+        btn.className = `chart-zoom-btn min-h-[36px] px-3 rounded-xl text-xs font-extrabold cursor-pointer whitespace-nowrap ${
+          active ? 'glass-btn-primary' : 'glass-pill-idle'
         }`;
       });
 
@@ -3218,9 +3609,7 @@
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
         btn.className = `mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] rounded-xl transition cursor-pointer ${
-          active
-            ? 'bg-[#F3EAE0] text-[#5C3A21] font-extrabold'
-            : 'text-[#6E5442] font-bold hover:bg-[#F7F1E8]'
+          active ? 'glass-nav-active font-extrabold' : 'glass-nav-idle font-bold'
         }`;
       });
       if (tab === 'chart') {
