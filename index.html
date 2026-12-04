@@ -792,7 +792,7 @@
             </div>
             <div>
               <label for="ctrl-weight" class="block text-xs font-bold glass-text-muted mb-1.5">체중 (kg · 최대 100)</label>
-              <input id="ctrl-weight" type="number" inputmode="decimal" step="0.01" min="0.01" max="100" value="6.1" placeholder="예: 6.15"
+              <input id="ctrl-weight" type="text" inputmode="decimal" autocomplete="off" value="6.1" placeholder="예: 6.15"
                 class="m-input w-full rounded-2xl px-3.5 py-2 font-extrabold tabular-nums" />
             </div>
           </div>
@@ -2190,13 +2190,16 @@
       el.textContent = parts.length ? parts.join(' · ') : '환자 정보 미입력';
     }
 
-    function syncWeight(valStr, notify = true) {
-      let cleaned = String(valStr ?? '').replace(/[^0-9.]/g, '');
+    function syncWeight(valStr, notify = true, finalize = false) {
+      let cleaned = String(valStr ?? '').replace(/,/g, '.').replace(/[^0-9.]/g, '');
       const dotIdx = cleaned.indexOf('.');
       if (dotIdx !== -1) {
         const intPart = cleaned.slice(0, dotIdx);
         const decPart = cleaned.slice(dotIdx + 1).replace(/\./g, '').slice(0, 2);
-        cleaned = `${intPart}.${decPart}`;
+        cleaned = `${intPart || '0'}.${decPart}`;
+      }
+      if (finalize && cleaned.endsWith('.')) {
+        cleaned = cleaned.slice(0, -1);
       }
       let w = parseFloat(cleaned);
       if (Number.isFinite(w) && w > 100) {
@@ -2204,8 +2207,10 @@
         cleaned = '100';
         if (notify) showToast('체중은 최대 100 kg까지 입력할 수 있습니다.');
       }
-      document.getElementById('ctrl-weight').value = cleaned;
-      document.getElementById('f-wt').value = cleaned;
+      const ctrlEl = document.getElementById('ctrl-weight');
+      const sheetEl = document.getElementById('f-wt');
+      if (ctrlEl && ctrlEl.value !== cleaned) ctrlEl.value = cleaned;
+      if (sheetEl && sheetEl.value !== cleaned) sheetEl.value = cleaned;
       document.getElementById('panel-wt-badge').textContent = Number.isFinite(w) && w > 0 ? `체중 ${formatWeightDisplay(w)} kg` : '체중 미입력';
       updateHeaderPetSummary();
     }
@@ -2997,7 +3002,9 @@
     });
 
     document.getElementById('ctrl-weight').addEventListener('input', (e) => syncWeight(e.target.value));
+    document.getElementById('ctrl-weight').addEventListener('blur', (e) => syncWeight(e.target.value, false, true));
     document.getElementById('f-wt').addEventListener('input', (e) => syncWeight(e.target.value));
+    document.getElementById('f-wt').addEventListener('blur', (e) => syncWeight(e.target.value, false, true));
 
     document.querySelectorAll('.quick-drug-btn').forEach(btn => {
       btn.addEventListener('click', () => toggleQuickDrug(btn.dataset.quickDrug));
