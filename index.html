@@ -355,6 +355,20 @@
     .glass-btn-danger:hover:not(:disabled) {
       background: var(--glass-danger-hover-bg);
     }
+    :root.dark-theme .glass-btn-danger {
+      background: rgba(196, 92, 68, 0.24);
+      color: #FFD1C9;
+      border-color: rgba(244, 171, 160, 0.22);
+    }
+    :root.dark-theme .glass-btn-danger:hover:not(:disabled) {
+      background: rgba(196, 92, 68, 0.36);
+    }
+    :root.dark-theme .glass-btn-danger:disabled {
+      opacity: 0.65;
+      color: #F2B5AA;
+      background: rgba(196, 92, 68, 0.14);
+      border-color: rgba(244, 171, 160, 0.20);
+    }
 
     .glass-card-safe {
       background: var(--glass-safe-bg);
@@ -409,6 +423,16 @@
       color: #FFFDF9;
       border: 1px solid rgba(166, 118, 78, 0.45);
       box-shadow: 0 10px 26px -6px rgba(24, 14, 8, 0.36);
+      word-break: keep-all;
+    }
+    .glass-modal-card {
+      word-break: keep-all;
+    }
+    #slot-timeline-strip {
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
+      padding-left: 8px;
+      padding-right: 8px;
     }
 
     /* Minimal Floating Capsule (Chart Zoom Bar & Theme Switcher — exact dock feel) */
@@ -603,7 +627,7 @@
         padding-bottom: 16px;
       }
       #toast {
-        top: calc(10px + env(safe-area-inset-top, 0px));
+        top: calc(62px + env(safe-area-inset-top, 0px));
         bottom: auto;
       }
     }
@@ -660,8 +684,8 @@
   </style>
 </head>
 <body class="min-h-screen" data-mobile-tab="patient">
-  <!-- Toast (Top on mobile, bottom-right on desktop) -->
-  <div id="toast" class="no-print fixed left-4 right-4 xl:left-auto xl:bottom-5 xl:right-5 z-[60] hidden items-center justify-center xl:justify-start gap-2 rounded-2xl glass-toast px-4 py-3 text-sm font-bold">
+  <!-- Toast (Below header on mobile, bottom-right on desktop, non-blocking) -->
+  <div id="toast" class="no-print pointer-events-none fixed left-4 right-4 xl:left-auto xl:bottom-5 xl:right-5 z-[60] hidden items-center justify-center xl:justify-start gap-2 rounded-2xl glass-toast px-4 py-3 text-sm font-bold text-center xl:text-left">
     <span id="toast-msg">저장되었습니다.</span>
   </div>
 
@@ -771,7 +795,7 @@
   <div id="screen-workspace" class="max-w-[1560px] mx-auto px-3 sm:px-5 py-4 flex flex-col xl:flex-row gap-5 items-start justify-center">
 
     <!-- LEFT: Enlarged Auto-Entry Panel (On mobile, split into Tab 1 '환자·약물' & Tab 2 '바이탈 입력') -->
-    <aside id="workspace-aside" class="no-print w-full xl:w-[460px] shrink-0 space-y-4 xl:sticky xl:top-24">
+    <aside id="workspace-aside" class="no-print w-full xl:w-[460px] shrink-0 space-y-4 xl:sticky xl:top-[108px] xl:max-h-[calc(100vh-120px)] xl:overflow-y-auto no-scrollbar xl:pb-4">
 
       <!-- PANE: PATIENT & DRUGS (Panel 1 + Mobile Patient Quick Card) -->
       <div id="pane-patient" class="space-y-4">
@@ -781,7 +805,13 @@
             <h2 class="text-sm sm:text-base font-extrabold glass-text-heading tracking-tight">
               시작 시간 &amp; 약물 자동 기입
             </h2>
-            <span id="panel-wt-badge" class="text-xs font-extrabold px-3 py-1 rounded-full glass-badge shrink-0 tabular-nums">체중 미입력</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="panel-wt-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full glass-badge tabular-nums whitespace-nowrap">체중 미입력</span>
+              <button id="btn-recalc-drugs" type="button" title="현재 체중 기준으로 이미 기입된 약물 용량 재계산"
+                class="text-xs font-extrabold px-2.5 py-1 rounded-full glass-pill-idle cursor-pointer whitespace-nowrap">
+                재계산
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -915,7 +945,7 @@
 
           <div>
             <label for="m-f-remarks" class="block text-xs font-bold glass-text-muted mb-1">특이사항 / 비고 (REMARKS)</label>
-            <textarea id="m-f-remarks" data-sync-input="f-remarks" rows="3" placeholder="수술 중 특이사항, 추가 투약, 혈압 변화 등..." class="m-input w-full rounded-2xl px-3.5 py-2.5 font-semibold leading-relaxed resize-y"></textarea>
+            <textarea id="m-f-remarks" data-sync-input="f-remarks" rows="4" placeholder="수술 중 특이사항, 추가 투약, 혈압 변화 등..." class="m-input w-full rounded-2xl px-3.5 py-2.5 font-semibold leading-relaxed overflow-hidden resize-none"></textarea>
           </div>
         </div>
       </div>
@@ -1062,7 +1092,7 @@
     <!-- RIGHT: ACTIVE EDITABLE A4 ANESTHESIA RECORD (Tab 3 on mobile) -->
     <div id="pane-chart" class="w-full min-w-0 flex flex-col items-stretch xl:items-center">
       <!-- Chart Zoom & Tip Bar (Compact Liquid Glass Floating Capsule) -->
-      <div id="chart-zoom-bar" class="no-print w-full mb-3 flex flex-wrap items-center justify-center gap-2">
+      <div id="chart-zoom-bar" class="no-print w-full mb-3 flex flex-wrap items-center justify-center gap-2 xl:sticky xl:top-[108px] xl:z-20">
         <div class="glass-zoom-capsule inline-flex items-center p-1 rounded-full gap-0.5">
           <button type="button" data-zoom="fit" class="chart-zoom-btn min-h-[34px] px-3.5 rounded-full text-xs font-extrabold cursor-pointer glass-zoom-seg-active whitespace-nowrap">화면 맞춤</button>
           <button type="button" data-zoom="1" class="chart-zoom-btn min-h-[34px] px-3.5 rounded-full text-xs font-extrabold cursor-pointer glass-zoom-seg-idle whitespace-nowrap">100%</button>
@@ -1873,6 +1903,33 @@
       showToast(`${d.name} (${mlStr} mL) 자동 기입 완료`);
     }
 
+    function recalculateQuickDrugDoses() {
+      const w = parseFloat(document.getElementById('ctrl-weight').value);
+      if (!Number.isFinite(w) || w <= 0) {
+        showToast('먼저 체중(kg)을 입력해 주세요.');
+        return;
+      }
+      let updated = 0;
+      Object.keys(QUICK_DRUGS).forEach(key => {
+        const idx = findDrugRowIndex(key);
+        if (idx === -1) return;
+        const d = QUICK_DRUGS[key];
+        const prefix = d.target === 'induction' ? 'ind' : 'pre';
+        const mg = w * d.dose;
+        const ml = mg / d.conc;
+        const mgStr = mg < 1 ? mg.toFixed(2) : mg.toFixed(1);
+        const mlStr = ml < 0.1 ? ml.toFixed(3) : ml.toFixed(2);
+        document.getElementById(`${prefix}-dose-${idx}`).value = `${mgStr}mg (${mlStr}mL)`;
+        updated++;
+      });
+      if (updated === 0) {
+        showToast('재계산할 자동 기입 약물이 없습니다.');
+        return;
+      }
+      syncDomToCurrentPage();
+      showToast(`체중 ${formatWeightDisplay(w)}kg 기준 약물 ${updated}건 재계산 완료`);
+    }
+
     function buildVitalsYAxisHtml() {
       const ticks = [
         { row: 1, val: 200 }, { row: 3, val: 180 }, { row: 5, val: 160 },
@@ -2090,11 +2147,17 @@
             : (hasData ? 'glass-pill-recorded' : 'glass-pill-idle');
           return `<button type="button" data-jump-slot="${i}" class="slot-chip shrink-0 min-h-[34px] px-3 rounded-full text-xs font-extrabold tabular-nums cursor-pointer whitespace-nowrap ${cls}">${clk}${marker}${hasData && !isSel ? ' ●' : ''}</button>`;
         }).join('');
-        const activeChip = strip.querySelector(`[data-jump-slot="${appState.selectedSlot}"]`);
-        if (activeChip) {
-          const targetLeft = activeChip.offsetLeft - (strip.clientWidth / 2) + (activeChip.offsetWidth / 2);
-          strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
-        }
+        scrollActiveTimelineChipIntoView(true);
+      }
+    }
+
+    function scrollActiveTimelineChipIntoView(smooth = true) {
+      const strip = document.getElementById('slot-timeline-strip');
+      if (!strip || strip.clientWidth === 0) return;
+      const activeChip = strip.querySelector(`[data-jump-slot="${appState.selectedSlot}"]`);
+      if (activeChip) {
+        const targetLeft = activeChip.offsetLeft - (strip.clientWidth / 2) + (activeChip.offsetWidth / 2);
+        strip.scrollTo({ left: Math.max(0, targetLeft), behavior: smooth ? 'smooth' : 'instant' });
       }
     }
 
@@ -2327,14 +2390,17 @@
       wrap.innerHTML = list.map((p, idx) => {
         const pgCount = (p.data && Array.isArray(p.data.pages)) ? p.data.pages.length : 1;
         return `
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl glass-subpanel">
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold glass-text-heading truncate">${p.name} <span class="text-[10px] font-bold glass-text-accent">(${pgCount}장)</span></div>
-              <div class="text-[10px] glass-text-muted">${p.savedAt}</div>
+          <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl glass-subpanel">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-xs font-extrabold glass-text-heading truncate">${p.name}</span>
+                <span class="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold glass-badge whitespace-nowrap">${pgCount}장</span>
+              </div>
+              <div class="text-[10px] glass-text-muted mt-0.5 tabular-nums">${p.savedAt}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-load-preset="${idx}" class="preset-load-btn px-2.5 py-1 rounded-lg text-[11px] font-bold glass-btn-primary cursor-pointer whitespace-nowrap">불러오기</button>
-              <button type="button" data-del-preset="${idx}" class="preset-del-btn px-2.5 py-1 rounded-lg text-[11px] font-bold glass-btn-danger cursor-pointer whitespace-nowrap">삭제</button>
+              <button type="button" data-load-preset="${idx}" class="preset-load-btn px-3 min-h-[36px] rounded-full text-xs font-extrabold glass-btn-primary cursor-pointer whitespace-nowrap">불러오기</button>
+              <button type="button" data-del-preset="${idx}" class="preset-del-btn px-3 min-h-[36px] rounded-full text-xs font-extrabold glass-btn-danger cursor-pointer whitespace-nowrap">삭제</button>
             </div>
           </div>
         `;
@@ -3009,6 +3075,7 @@
     document.querySelectorAll('.quick-drug-btn').forEach(btn => {
       btn.addEventListener('click', () => toggleQuickDrug(btn.dataset.quickDrug));
     });
+    document.getElementById('btn-recalc-drugs').addEventListener('click', recalculateQuickDrugDoses);
 
     document.getElementById('a4-sheet').addEventListener('input', (e) => {
       if (e.target.classList.contains('med-name-input')) updateDrugButtonStates();
@@ -3133,7 +3200,8 @@
       const pet = document.getElementById('f-name').value.trim();
       const op = document.getElementById('f-prop-op').value.trim();
       document.getElementById('preset-name-input').value = [pet, op].filter(Boolean).join(' - ') || '마취 차트 프리셋';
-      document.getElementById('excel-page-desc').textContent = `현재 작성된 총 ${appState.pages.length}장을 각 시트(Record P1~P${appState.pages.length}) + 통합 바이탈 시트로 저장합니다.`;
+      const sheetRange = appState.pages.length === 1 ? 'Record P1' : `Record P1~P${appState.pages.length}`;
+      document.getElementById('excel-page-desc').textContent = `현재 작성된 총 ${appState.pages.length}장을 시트(${sheetRange}) + 통합 바이탈 시트로 저장합니다.`;
       renderPresetList();
       saveModal.classList.remove('hidden');
       saveModal.classList.add('flex');
@@ -3554,6 +3622,13 @@
     }
 
     // ── Mobile UX: 2-Way Patient Form Sync, Bottom Tab Navigation, A4 Zoom & Overflow Menu ──
+    function autoGrowMobileRemarks() {
+      const ta = document.getElementById('m-f-remarks');
+      if (!ta || ta.offsetParent === null) return;
+      ta.style.height = 'auto';
+      ta.style.height = `${Math.max(104, ta.scrollHeight)}px`;
+    }
+
     function syncMobilePatientFromSheet() {
       document.querySelectorAll('#mobile-patient-card [data-sync-input]').forEach(el => {
         const target = document.getElementById(el.dataset.syncInput);
@@ -3572,6 +3647,7 @@
           on ? 'glass-btn-primary' : 'glass-pill-idle'
         }`;
       });
+      autoGrowMobileRemarks();
       updateHeaderPetSummary();
     }
 
@@ -3583,6 +3659,7 @@
           syncDomToCurrentPage();
           updateHeaderPetSummary();
         }
+        if (el.id === 'm-f-remarks') autoGrowMobileRemarks();
       });
     });
 
@@ -3621,15 +3698,24 @@
         }`;
       });
 
+      if (container.clientWidth === 0) return;
+
+      // Reset outer width first so container.clientWidth reflects true available viewport width
+      outer.style.width = 'auto';
+      outer.style.height = 'auto';
+      stage.style.transform = 'none';
+
       const sheetW = sheet.offsetWidth || 794;
       const sheetH = sheet.offsetHeight || 1112;
-      const availW = Math.max(280, container.clientWidth - 2);
+      const availW = Math.max(260, container.clientWidth - 4);
       const scale = mode === 'fit' ? Math.min(1, availW / sheetW) : parseFloat(mode) || 1;
+      const scaledW = Math.floor(sheetW * scale);
+      const scaledH = Math.ceil(sheetH * scale);
 
       stage.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
-      outer.style.width = `${Math.ceil(sheetW * scale)}px`;
-      outer.style.height = `${Math.ceil(sheetH * scale)}px`;
-      outer.style.margin = (sheetW * scale) <= availW ? '0 auto' : '0';
+      outer.style.width = `${scaledW}px`;
+      outer.style.height = `${scaledH}px`;
+      outer.style.margin = scaledW <= availW ? '0 auto' : '0';
     }
 
     document.querySelectorAll('.chart-zoom-btn').forEach(btn => {
@@ -3646,7 +3732,11 @@
         }`;
       });
       if (tab === 'chart') {
-        requestAnimationFrame(() => applyChartZoom(currentChartZoom));
+        requestAnimationFrame(() => requestAnimationFrame(() => applyChartZoom(currentChartZoom)));
+      } else if (tab === 'vitals') {
+        requestAnimationFrame(() => scrollActiveTimelineChipIntoView(false));
+      } else if (tab === 'patient') {
+        requestAnimationFrame(() => autoGrowMobileRemarks());
       }
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -3656,8 +3746,12 @@
     });
 
     window.addEventListener('resize', () => {
+      closeMoreMenu();
       if (document.body.dataset.mobileTab === 'chart' || window.innerWidth >= 1280) {
         applyChartZoom(currentChartZoom);
+      }
+      if (document.body.dataset.mobileTab === 'patient' && window.innerWidth < 1280) {
+        autoGrowMobileRemarks();
       }
     });
 
@@ -3697,6 +3791,7 @@
       btn.addEventListener('click', () => {
         const mode = btn.dataset.themeOpt;
         applyThemeMode(mode, true);
+        closeMoreMenu();
         const labels = { auto: '시스템 자동', light: '라이트 모드', dark: '다크 모드' };
         showToast(`화면 테마: ${labels[mode]}`);
       });
