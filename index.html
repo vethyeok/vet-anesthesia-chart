@@ -637,6 +637,151 @@
     #pane-vitals .m-input {
       min-height: 46px;
     }
+    /* ── Vital Stepper (▲/▼ on right side) ── */
+    .vital-stepper-wrap {
+      display: flex;
+      align-items: stretch;
+      border-radius: 1rem;
+      overflow: hidden;
+      background: var(--glass-input-bg);
+      border: 1px solid var(--glass-input-border);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .vital-stepper-wrap:focus-within {
+      border-color: rgba(124, 82, 51, 0.55);
+      box-shadow: 0 0 0 3px rgba(124, 82, 51, 0.14);
+      background: var(--glass-input-focus-bg);
+    }
+    .vital-stepper-wrap input {
+      border: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      border-radius: 0 !important;
+      min-width: 0;
+      flex: 1 1 0%;
+      padding-left: 4px !important;
+      padding-right: 2px !important;
+    }
+    .vital-stepper-btns {
+      display: flex;
+      flex-direction: column;
+      width: 24px;
+      flex-shrink: 0;
+      border-left: 1px solid var(--glass-input-border);
+    }
+    .vital-step-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      line-height: 1;
+      font-weight: 800;
+      color: var(--text-muted, #7D6859);
+      cursor: pointer;
+      user-select: none;
+      background: transparent;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .vital-step-btn:hover {
+      background: rgba(124, 82, 51, 0.14);
+      color: #7C5233;
+    }
+    .vital-step-btn:active {
+      background: rgba(124, 82, 51, 0.25);
+    }
+    .vital-step-btn + .vital-step-btn {
+      border-top: 1px solid var(--glass-input-border);
+    }
+
+    /* ── Active Quick Drug Inline Dose Pill ── */
+    .quick-drug-slot {
+      display: flex;
+      align-items: stretch;
+      min-height: 46px;
+    }
+    .quick-drug-active-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 6px 4px 8px;
+      border-radius: 1rem;
+      background: #7C5233;
+      color: #FFFDF9;
+      box-shadow: 0 2px 8px rgba(124, 82, 51, 0.24);
+    }
+    .quick-drug-active-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+    .quick-drug-active-name {
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.92;
+    }
+    .quick-drug-dose-row {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-top: 2px;
+    }
+    .quick-drug-dose-input {
+      width: 44px;
+      min-width: 0;
+      padding: 1px 4px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 253, 249, 0.35);
+      background: rgba(255, 253, 249, 0.18);
+      color: #FFFDF9;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+    .quick-drug-dose-input:focus {
+      background: rgba(255, 253, 249, 0.28);
+      border-color: #FFFDF9;
+    }
+    .quick-drug-dose-unit {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.88;
+      white-space: nowrap;
+    }
+    .quick-drug-remove-x {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+      background: rgba(255, 253, 249, 0.22);
+      color: #FFFDF9;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .quick-drug-remove-x:hover {
+      background: #B4533C;
+    }
+    #btn-fluid-mode.is-fold {
+      background: #7C5233;
+      color: #FFFDF9;
+      border-color: #7C5233;
+    }
+
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -754,17 +899,21 @@
   <!-- Top Control Bar (Hidden on Print) -->
   <header class="no-print sticky top-0 z-30 glass-header">
     <div class="max-w-[1560px] mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-full glass-btn-primary flex items-center justify-center shrink-0">
+      <button id="btn-pc-patient-popup" type="button" title="클릭하여 환자 · 마취 기본정보 빠른 입력 열기"
+        class="flex items-center gap-2.5 min-w-0 text-left rounded-full pr-2.5 py-0.5 transition hover:bg-[#7C5233]/10 cursor-pointer">
+        <div class="w-8 h-8 rounded-full glass-btn-primary flex items-center justify-center shrink-0 shadow-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2.5-6 4 12 2.5-6H21" />
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-extrabold glass-text-heading truncate leading-tight">마취 차트 기록</h1>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-extrabold glass-text-heading truncate leading-tight">마취 차트 기록</h1>
+            <span class="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold glass-badge whitespace-nowrap">환자정보</span>
+          </div>
           <div id="header-pet-summary" class="text-[11px] font-semibold glass-text-muted truncate leading-tight lg:hidden">체중 미입력</div>
         </div>
-      </div>
+      </button>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
         <!-- 5-min Anesthesia Record Timer -->
@@ -898,37 +1047,30 @@
 
           <div id="quick-drugs-body" class="space-y-3">
             <div>
-              <div class="text-xs font-bold glass-text-muted mb-2">전처치 약물 <span class="font-medium opacity-80">(클릭: 추가 / 재클릭: 삭제)</span></div>
+              <div class="text-xs font-bold glass-text-muted mb-2">전처치 약물 <span class="font-medium opacity-80">(클릭: 추가 · 용량 직접 수정 · × 취소)</span></div>
               <div class="grid grid-cols-3 gap-2">
-                <button type="button" data-quick-drug="cefazolin" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-idle cursor-pointer">Cefazolin</button>
-                <button type="button" data-quick-drug="amc" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-idle cursor-pointer">AMC</button>
-                <button type="button" data-quick-drug="maropitant" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-idle cursor-pointer">Maropitant</button>
-                <button type="button" data-quick-drug="atropine" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-idle cursor-pointer">Atropine</button>
-                <button type="button" data-quick-drug="butorphanol" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-idle cursor-pointer">Butorphanol</button>
-                <button type="button" data-quick-drug="midazolam" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-idle cursor-pointer">Midazolam</button>
+                <div class="quick-drug-slot" data-drug-slot="cefazolin"></div>
+                <div class="quick-drug-slot" data-drug-slot="amc"></div>
+                <div class="quick-drug-slot" data-drug-slot="maropitant"></div>
+                <div class="quick-drug-slot" data-drug-slot="atropine"></div>
+                <div class="quick-drug-slot" data-drug-slot="butorphanol"></div>
+                <div class="quick-drug-slot" data-drug-slot="midazolam"></div>
               </div>
             </div>
             <div>
               <div class="text-xs font-bold glass-text-muted mb-2">유도 약물 (Induction Agent)</div>
               <div class="grid grid-cols-3 gap-2">
-                <button type="button" data-quick-drug="propofol" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-ind cursor-pointer">Propofol</button>
-                <button type="button" data-quick-drug="ketamine" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-ind cursor-pointer">Ketamine</button>
-                <button type="button" data-quick-drug="xylazine" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-ind cursor-pointer">Xylazine</button>
+                <div class="quick-drug-slot" data-drug-slot="propofol"></div>
+                <div class="quick-drug-slot" data-drug-slot="ketamine"></div>
+                <div class="quick-drug-slot" data-drug-slot="xylazine"></div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Mobile-Only Quick Patient & Anesthesia Info Card (2-way synced with #a4-sheet) -->
-        <!-- PC Quick Patient Info Toggle Bar -->
-        <div class="hidden lg:block">
-          <button id="btn-toggle-pc-patient" type="button" aria-expanded="false"
-            class="w-full glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs font-extrabold glass-text-heading cursor-pointer hover:opacity-90">
-            <span>환자 · 마취 기본정보 빠른 입력 (A4 연동)</span>
-            <span id="pc-patient-toggle-label" class="px-2.5 py-0.5 rounded-full glass-pill-idle text-[11px]">펼치기</span>
-          </button>
-        </div>
-        <div id="mobile-patient-card" class="hidden lg:hidden glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
+        <div id="mobile-patient-card-home">
+        <div id="mobile-patient-card" class="lg:hidden glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-sm sm:text-base font-extrabold glass-text-heading tracking-tight">
               환자 · 마취 정보 빠른 입력
@@ -1025,6 +1167,7 @@
             <textarea id="m-f-remarks" data-sync-input="f-remarks" rows="4" placeholder="수술 중 특이사항, 추가 투약, 혈압 변화 등..." class="m-input w-full rounded-2xl px-3.5 py-2.5 font-semibold leading-relaxed overflow-hidden resize-none"></textarea>
           </div>
         </div>
+        </div>
       </div>
 
       <!-- PANE: 5-MIN VITALS ENTRY (Panel 2) -->
@@ -1069,30 +1212,30 @@
           <div>
             <label for="v-inh" class="flex items-center justify-between text-xs font-bold glass-text-secondary mb-1">
               <span>흡입마취</span>
-              <span class="text-[11px] font-semibold glass-text-muted">%</span>
+              <span id="v-inh-unit-label" class="text-[11px] font-semibold glass-text-muted">%</span>
             </label>
-            <input id="v-inh" type="number" inputmode="decimal" step="0.25" min="0" max="3.5" placeholder="2.0" class="m-input w-full rounded-2xl px-3 py-2 text-lg font-extrabold tabular-nums text-center" />
+            <div class="vital-stepper-wrap"><input id="v-inh" type="number" inputmode="decimal" step="0.1" min="0" max="3.3" placeholder="2.0" class="m-input w-full py-2 text-base font-extrabold tabular-nums text-center" /><div class="vital-stepper-btns"><button type="button" class="vital-step-btn" data-step-target="v-inh" data-step-dir="1" tabindex="-1" aria-label="증가">▲</button><button type="button" class="vital-step-btn" data-step-target="v-inh" data-step-dir="-1" tabindex="-1" aria-label="감소">▼</button></div></div>
           </div>
           <div>
             <label for="v-pulse" class="flex items-center justify-between text-xs font-bold glass-text-secondary mb-1">
               <span>● Pulse</span>
               <span class="text-[11px] font-semibold glass-text-muted">bpm</span>
             </label>
-            <input id="v-pulse" type="number" inputmode="numeric" step="1" min="10" max="300" placeholder="120" class="m-input w-full rounded-2xl px-3 py-2 text-lg font-extrabold tabular-nums text-center" />
+            <div class="vital-stepper-wrap"><input id="v-pulse" type="number" inputmode="numeric" step="1" min="0" max="220" placeholder="120" class="m-input w-full py-2 text-base font-extrabold tabular-nums text-center" /><div class="vital-stepper-btns"><button type="button" class="vital-step-btn" data-step-target="v-pulse" data-step-dir="1" tabindex="-1" aria-label="증가">▲</button><button type="button" class="vital-step-btn" data-step-target="v-pulse" data-step-dir="-1" tabindex="-1" aria-label="감소">▼</button></div></div>
           </div>
           <div>
             <label for="v-resp" class="flex items-center justify-between text-xs font-bold glass-text-secondary mb-1">
               <span>○ Resp</span>
               <span class="text-[11px] font-semibold glass-text-muted">/min</span>
             </label>
-            <input id="v-resp" type="number" inputmode="numeric" step="1" min="5" max="100" placeholder="16" class="m-input w-full rounded-2xl px-3 py-2 text-lg font-extrabold tabular-nums text-center" />
+            <div class="vital-stepper-wrap"><input id="v-resp" type="number" inputmode="numeric" step="1" min="0" max="220" placeholder="16" class="m-input w-full py-2 text-base font-extrabold tabular-nums text-center" /><div class="vital-stepper-btns"><button type="button" class="vital-step-btn" data-step-target="v-resp" data-step-dir="1" tabindex="-1" aria-label="증가">▲</button><button type="button" class="vital-step-btn" data-step-target="v-resp" data-step-dir="-1" tabindex="-1" aria-label="감소">▼</button></div></div>
           </div>
           <div>
             <label for="v-etco2" class="flex items-center justify-between text-xs font-bold glass-text-secondary mb-1">
               <span>⨉ EtCO₂</span>
               <span class="text-[11px] font-semibold glass-text-muted">mmHg</span>
             </label>
-            <input id="v-etco2" type="number" inputmode="numeric" step="1" min="10" max="90" placeholder="40" class="m-input w-full rounded-2xl px-3 py-2 text-lg font-extrabold tabular-nums text-center" />
+            <div class="vital-stepper-wrap"><input id="v-etco2" type="number" inputmode="numeric" step="1" min="0" max="220" placeholder="40" class="m-input w-full py-2 text-base font-extrabold tabular-nums text-center" /><div class="vital-stepper-btns"><button type="button" class="vital-step-btn" data-step-target="v-etco2" data-step-dir="1" tabindex="-1" aria-label="증가">▲</button><button type="button" class="vital-step-btn" data-step-target="v-etco2" data-step-dir="-1" tabindex="-1" aria-label="감소">▼</button></div></div>
           </div>
         </div>
 
@@ -1100,20 +1243,20 @@
         <div class="rounded-2xl glass-subpanel p-3 space-y-2">
           <div class="flex items-center justify-between px-0.5">
             <span class="text-xs font-bold glass-text-secondary">혈압 (Blood Pressure)</span>
-            <span class="text-[11px] font-semibold glass-text-muted">mmHg</span>
+            <span class="text-[11px] font-semibold glass-text-muted">mmHg (최대 220)</span>
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div>
               <label for="v-sys" class="block text-xs font-bold glass-text-secondary mb-1 text-center">∨ Sys</label>
-              <input id="v-sys" type="number" inputmode="numeric" step="1" min="10" max="220" placeholder="105" class="m-input w-full rounded-2xl px-2 py-2 text-lg font-extrabold tabular-nums text-center" />
+              <div class="vital-stepper-wrap"><input id="v-sys" type="number" inputmode="numeric" step="1" min="0" max="220" placeholder="105" class="m-input w-full py-2 text-base font-extrabold tabular-nums text-center" /><div class="vital-stepper-btns"><button type="button" class="vital-step-btn" data-step-target="v-sys" data-step-dir="1" tabindex="-1" aria-label="증가">▲</button><button type="button" class="vital-step-btn" data-step-target="v-sys" data-step-dir="-1" tabindex="-1" aria-label="감소">▼</button></div></div>
             </div>
             <div>
               <label for="v-mean" class="block text-xs font-extrabold glass-text-accent mb-1 text-center">― MAP</label>
-              <input id="v-mean" type="number" inputmode="numeric" step="1" min="10" max="200" placeholder="72" class="m-input w-full rounded-2xl px-2 py-2 text-lg font-extrabold tabular-nums text-center" />
+              <div class="vital-stepper-wrap"><input id="v-mean" type="number" inputmode="numeric" step="1" min="0" max="220" placeholder="72" class="m-input w-full py-2 text-base font-extrabold tabular-nums text-center" /><div class="vital-stepper-btns"><button type="button" class="vital-step-btn" data-step-target="v-mean" data-step-dir="1" tabindex="-1" aria-label="증가">▲</button><button type="button" class="vital-step-btn" data-step-target="v-mean" data-step-dir="-1" tabindex="-1" aria-label="감소">▼</button></div></div>
             </div>
             <div>
               <label for="v-dia" class="block text-xs font-bold glass-text-secondary mb-1 text-center">∧ Dia</label>
-              <input id="v-dia" type="number" inputmode="numeric" step="1" min="10" max="180" placeholder="58" class="m-input w-full rounded-2xl px-2 py-2 text-lg font-extrabold tabular-nums text-center" />
+              <div class="vital-stepper-wrap"><input id="v-dia" type="number" inputmode="numeric" step="1" min="0" max="220" placeholder="58" class="m-input w-full py-2 text-base font-extrabold tabular-nums text-center" /><div class="vital-stepper-btns"><button type="button" class="vital-step-btn" data-step-target="v-dia" data-step-dir="1" tabindex="-1" aria-label="증가">▲</button><button type="button" class="vital-step-btn" data-step-target="v-dia" data-step-dir="-1" tabindex="-1" aria-label="감소">▼</button></div></div>
             </div>
           </div>
         </div>
@@ -1121,24 +1264,28 @@
         <!-- 15-min Block Vitals: 3 + 2 on mobile, 5-col on sm+ -->
         <div class="grid grid-cols-6 sm:grid-cols-5 gap-2">
           <div class="col-span-2 sm:col-span-1">
-            <label for="v-fluid" class="block text-xs font-bold glass-text-muted mb-1">Fluids</label>
-            <input id="v-fluid" type="text" inputmode="decimal" placeholder="60" class="m-input w-full rounded-2xl px-2 py-2 text-base font-bold text-center tabular-nums" />
+            <div class="mb-1 flex items-center justify-between gap-1">
+              <button id="btn-fluid-mode" type="button" title="클릭하여 Fluids(mL/hr) ↔ Fold(F, 1F=2.5mL/kg/hr) 전환"
+                class="px-2 py-0.5 rounded-full text-[11px] font-extrabold glass-pill-idle cursor-pointer whitespace-nowrap leading-tight">Fluids</button>
+            </div>
+            <div class="vital-stepper-wrap"><input id="v-fluid" type="text" inputmode="decimal" placeholder="60" class="m-input w-full py-2 text-sm font-bold text-center tabular-nums" /><div class="vital-stepper-btns"><button type="button" class="vital-step-btn" data-step-target="v-fluid" data-step-dir="1" tabindex="-1" aria-label="증가">▲</button><button type="button" class="vital-step-btn" data-step-target="v-fluid" data-step-dir="-1" tabindex="-1" aria-label="감소">▼</button></div></div>
+            <div id="v-fluid-fold-hint" class="hidden text-[10px] font-extrabold glass-text-accent text-center mt-0.5 tabular-nums truncate"></div>
           </div>
           <div class="col-span-2 sm:col-span-1">
             <label for="v-temp" class="block text-xs font-bold glass-text-muted mb-1">Temp (°C)</label>
-            <input id="v-temp" type="text" inputmode="decimal" placeholder="38.1" class="m-input w-full rounded-2xl px-2 py-2 text-base font-bold text-center tabular-nums" />
+            <div class="vital-stepper-wrap"><input id="v-temp" type="text" inputmode="decimal" placeholder="38.1" class="m-input w-full py-2 text-sm font-bold text-center tabular-nums" /><div class="vital-stepper-btns"><button type="button" class="vital-step-btn" data-step-target="v-temp" data-step-dir="1" tabindex="-1" aria-label="증가">▲</button><button type="button" class="vital-step-btn" data-step-target="v-temp" data-step-dir="-1" tabindex="-1" aria-label="감소">▼</button></div></div>
           </div>
           <div class="col-span-2 sm:col-span-1">
             <label for="v-crt" class="block text-xs font-bold glass-text-muted mb-1">C.R.T.</label>
-            <input id="v-crt" type="text" placeholder="<2" class="m-input w-full rounded-2xl px-2 py-2 text-base font-bold text-center" />
+            <input id="v-crt" type="text" placeholder="<2" class="m-input w-full rounded-2xl px-2 py-2 text-sm font-bold text-center" />
           </div>
           <div class="col-span-3 sm:col-span-1">
             <label for="v-spo2" class="block text-xs font-bold glass-text-muted mb-1">SpO₂ (%)</label>
-            <input id="v-spo2" type="text" inputmode="numeric" placeholder="99" class="m-input w-full rounded-2xl px-2 py-2 text-base font-bold text-center tabular-nums" />
+            <div class="vital-stepper-wrap"><input id="v-spo2" type="text" inputmode="numeric" placeholder="99" class="m-input w-full py-2 text-sm font-bold text-center tabular-nums" /><div class="vital-stepper-btns"><button type="button" class="vital-step-btn" data-step-target="v-spo2" data-step-dir="1" tabindex="-1" aria-label="증가">▲</button><button type="button" class="vital-step-btn" data-step-target="v-spo2" data-step-dir="-1" tabindex="-1" aria-label="감소">▼</button></div></div>
           </div>
           <div class="col-span-3 sm:col-span-1">
             <label for="v-o2" class="block text-xs font-bold glass-text-muted mb-1">O₂ (L/m)</label>
-            <input id="v-o2" type="text" inputmode="decimal" placeholder="1.0" class="m-input w-full rounded-2xl px-2 py-2 text-base font-bold text-center tabular-nums" />
+            <div class="vital-stepper-wrap"><input id="v-o2" type="text" inputmode="decimal" placeholder="1.0" class="m-input w-full py-2 text-sm font-bold text-center tabular-nums" /><div class="vital-stepper-btns"><button type="button" class="vital-step-btn" data-step-target="v-o2" data-step-dir="1" tabindex="-1" aria-label="증가">▲</button><button type="button" class="vital-step-btn" data-step-target="v-o2" data-step-dir="-1" tabindex="-1" aria-label="감소">▼</button></div></div>
           </div>
         </div>
 
@@ -1400,7 +1547,7 @@
                   <label class="chk-label"><input type="checkbox" id="inh-iso" checked /> ISO</label>
                   <label class="chk-label"><input type="checkbox" id="inh-sevo" /> SEVO</label>
                 </div>
-                <div class="col-span-4 pr-1 flex flex-col justify-between text-right font-bold text-[8px] py-[1px] tabular-nums">
+                <div id="inh-y-ticks" class="col-span-4 pr-1 flex flex-col justify-between text-right font-bold text-[8px] py-[1px] tabular-nums">
                   <span>3.0</span>
                   <span>2.5</span>
                   <span>2.0</span>
@@ -1520,6 +1667,22 @@
   <div id="print-all-pages"></div>
 
   <!-- PRINT / EXPORT MODAL (A4 Print / Save as PDF / Save as PNG) -->
+  <!-- PC Quick Patient & Anesthesia Info Popup Modal -->
+  <div id="pc-patient-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-[#2C211B]/45 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="pc-patient-modal-title">
+    <div class="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl glass-modal-card overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b glass-divider shrink-0">
+        <div class="flex items-center gap-2">
+          <h3 id="pc-patient-modal-title" class="text-base font-extrabold glass-text-heading">환자 · 마취 정보 빠른 입력</h3>
+          <span class="text-[11px] font-bold glass-text-muted">A4 차트 실시간 연동</span>
+        </div>
+        <button id="btn-close-pc-patient" type="button" class="w-8 h-8 rounded-full glass-pill-idle flex items-center justify-center cursor-pointer" aria-label="닫기">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="pc-patient-modal-body" class="p-4 sm:p-5 overflow-y-auto pc-thin-scroll"></div>
+    </div>
+  </div>
+
   <div id="print-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center glass-modal-overlay p-4" role="dialog" aria-modal="true" aria-labelledby="print-modal-title">
     <div class="w-full max-w-md rounded-3xl glass-modal-card overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 glass-modal-header">
@@ -1747,6 +1910,8 @@
         asa: null,
         inputs: {},
         checks: { 'sp-canine': true, 'inh-iso': true },
+        drugDoses: {},
+        fluidMode: 'ml',
         slots: Array.from({ length: TOTAL_SLOTS }, makeEmptySlot),
         blocks: Array.from({ length: 12 }, makeEmptyBlock)
       };
@@ -1822,6 +1987,8 @@
       document.querySelectorAll('.asa-btn').forEach(b => b.classList.toggle('active', b.dataset.asa === p.asa));
       syncWeight(document.getElementById('f-wt').value, false);
       document.getElementById('sheet-page-indicator').textContent = `Page ${appState.currentPageIdx + 1} / ${appState.pages.length}`;
+      updateInhalantAxisUI();
+      applyFluidModeUI();
       updateDrugButtonStates();
       renderPageTabs();
       renderAll();
@@ -1911,27 +2078,32 @@
       return -1;
     }
 
-    function updateDrugButtonStates() {
-      document.querySelectorAll('.quick-drug-btn').forEach(btn => {
-        const key = btn.dataset.quickDrug;
-        const d = QUICK_DRUGS[key];
-        const isAdded = findDrugRowIndex(key) !== -1;
-        if (isAdded) {
-          btn.textContent = `✓ ${d.name}`;
-          btn.className = 'quick-drug-btn m-chip-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer glass-btn-primary whitespace-nowrap';
-        } else {
-          btn.textContent = `+ ${d.name}`;
-          const baseCls = d.target === 'induction' ? 'glass-pill-ind' : 'glass-pill-idle';
-          btn.className = `quick-drug-btn m-chip-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap ${baseCls}`;
-        }
-      });
+    function getDrugDoseMpk(key, pageObj = curPage()) {
+      const d = QUICK_DRUGS[key];
+      const custom = pageObj && pageObj.drugDoses && Number.isFinite(Number(pageObj.drugDoses[key]))
+        ? Number(pageObj.drugDoses[key]) : d.dose;
+      return custom;
     }
 
-    function toggleQuickDrug(key) {
+    function formatDrugMpkStr(mpk) {
+      if (!Number.isFinite(mpk)) return '0';
+      if (mpk < 0.1) return Number(mpk.toFixed(3)).toString();
+      if (mpk < 1) return Number(mpk.toFixed(2)).toString();
+      return Number(mpk.toFixed(1)).toString();
+    }
+
+    function formatDrugChartDose(key, w, mpk) {
+      const d = QUICK_DRUGS[key];
+      const ml = (w * mpk) / d.conc;
+      const mpkStr = formatDrugMpkStr(mpk);
+      const mlStr = ml < 0.1 ? ml.toFixed(3) : ml.toFixed(2);
+      return `${mpkStr}mg/kg (${mlStr}mL)`;
+    }
+
+    function removeQuickDrug(key) {
       const d = QUICK_DRUGS[key];
       const prefix = d.target === 'induction' ? 'ind' : 'pre';
       const maxRows = d.target === 'induction' ? 3 : 5;
-
       const existingIdx = findDrugRowIndex(key);
       if (existingIdx !== -1) {
         for (let i = existingIdx; i < maxRows - 1; i++) {
@@ -1942,11 +2114,67 @@
         ['name', 'dose', 'route', 'time'].forEach(f => {
           document.getElementById(`${prefix}-${f}-${maxRows - 1}`).value = '';
         });
+        if (curPage().drugDoses) delete curPage().drugDoses[key];
         syncDomToCurrentPage();
         updateDrugButtonStates();
-        showToast(`${d.name} 항목이 삭제되었습니다.`);
-        return;
+        if (typeof scheduleAutosave === 'function') scheduleAutosave();
+        showToast(`${d.name} 항목이 취소되었습니다.`);
       }
+    }
+
+    function updateQuickDrugDoseValue(key, newMpk) {
+      if (!Number.isFinite(newMpk) || newMpk <= 0) return;
+      if (!curPage().drugDoses) curPage().drugDoses = {};
+      curPage().drugDoses[key] = newMpk;
+      const idx = findDrugRowIndex(key);
+      const w = parseFloat(document.getElementById('ctrl-weight').value);
+      if (idx !== -1 && Number.isFinite(w) && w > 0) {
+        const d = QUICK_DRUGS[key];
+        const prefix = d.target === 'induction' ? 'ind' : 'pre';
+        document.getElementById(`${prefix}-dose-${idx}`).value = formatDrugChartDose(key, w, newMpk);
+        syncDomToCurrentPage();
+        if (typeof scheduleAutosave === 'function') scheduleAutosave();
+      }
+    }
+
+    function updateDrugButtonStates() {
+      document.querySelectorAll('.quick-drug-slot').forEach(slot => {
+        const key = slot.dataset.drugSlot;
+        const d = QUICK_DRUGS[key];
+        if (!d) return;
+        const isAdded = findDrugRowIndex(key) !== -1;
+        if (isAdded) {
+          const curMpk = getDrugDoseMpk(key);
+          const stepVal = curMpk < 0.1 ? '0.01' : (curMpk < 1 ? '0.1' : '0.5');
+          slot.innerHTML = `
+            <div class="quick-drug-active-card" data-active-drug="${key}">
+              <div class="quick-drug-active-main">
+                <span class="quick-drug-active-name">${d.name}</span>
+                <div class="quick-drug-dose-row">
+                  <input type="number" inputmode="decimal" step="${stepVal}" min="0.001"
+                    class="quick-drug-dose-input" data-drug-dose-input="${key}"
+                    value="${formatDrugMpkStr(curMpk)}" aria-label="${d.name} mg/kg 용량" />
+                  <span class="quick-drug-dose-unit">mg/kg</span>
+                </div>
+              </div>
+              <button type="button" class="quick-drug-remove-x" data-drug-remove="${key}" title="${d.name} 취소" aria-label="${d.name} 취소">×</button>
+            </div>
+          `;
+        } else {
+          const baseCls = d.target === 'induction' ? 'glass-pill-ind' : 'glass-pill-idle';
+          slot.innerHTML = `<button type="button" data-quick-drug="${key}" class="quick-drug-btn m-chip-toggle w-full rounded-2xl font-bold cursor-pointer ${baseCls}">+ ${d.name}</button>`;
+        }
+      });
+    }
+
+    function toggleQuickDrug(key) {
+      const d = QUICK_DRUGS[key];
+      const prefix = d.target === 'induction' ? 'ind' : 'pre';
+      const maxRows = d.target === 'induction' ? 3 : 5;
+
+      // Active drugs are only removed via the small '×' button
+      const existingIdx = findDrugRowIndex(key);
+      if (existingIdx !== -1) return;
 
       const w = parseFloat(document.getElementById('ctrl-weight').value);
       if (!Number.isFinite(w) || w <= 0) {
@@ -1966,18 +2194,19 @@
         return;
       }
 
-      const mg = w * d.dose;
-      const ml = mg / d.conc;
-      const mgStr = mg < 1 ? mg.toFixed(2) : mg.toFixed(1);
-      const mlStr = ml < 0.1 ? ml.toFixed(3) : ml.toFixed(2);
+      if (!curPage().drugDoses) curPage().drugDoses = {};
+      const mpk = getDrugDoseMpk(key);
+      curPage().drugDoses[key] = mpk;
 
       document.getElementById(`${prefix}-name-${targetIdx}`).value = d.name;
-      document.getElementById(`${prefix}-dose-${targetIdx}`).value = `${mgStr}mg (${mlStr}mL)`;
+      document.getElementById(`${prefix}-dose-${targetIdx}`).value = formatDrugChartDose(key, w, mpk);
       document.getElementById(`${prefix}-route-${targetIdx}`).value = d.route;
-      document.getElementById(`${prefix}-time-${targetIdx}`).value = curPage().startTime;
+      document.getElementById(`${prefix}-time-${targetIdx}`).value = document.getElementById('ctrl-start-time').value || '';
+
       syncDomToCurrentPage();
       updateDrugButtonStates();
-      showToast(`${d.name} (${mlStr} mL) 자동 기입 완료`);
+      if (typeof scheduleAutosave === 'function') scheduleAutosave();
+      showToast(`${d.name} ${formatDrugChartDose(key, w, mpk)} 기입 완료`);
     }
 
     function recalculateQuickDrugDoses() {
@@ -1992,11 +2221,8 @@
         if (idx === -1) return;
         const d = QUICK_DRUGS[key];
         const prefix = d.target === 'induction' ? 'ind' : 'pre';
-        const mg = w * d.dose;
-        const ml = mg / d.conc;
-        const mgStr = mg < 1 ? mg.toFixed(2) : mg.toFixed(1);
-        const mlStr = ml < 0.1 ? ml.toFixed(3) : ml.toFixed(2);
-        document.getElementById(`${prefix}-dose-${idx}`).value = `${mgStr}mg (${mlStr}mL)`;
+        const mpk = getDrugDoseMpk(key);
+        document.getElementById(`${prefix}-dose-${idx}`).value = formatDrugChartDose(key, w, mpk);
         updated++;
       });
       if (updated === 0) {
@@ -2004,6 +2230,7 @@
         return;
       }
       syncDomToCurrentPage();
+      if (typeof scheduleAutosave === 'function') scheduleAutosave();
       showToast(`체중 ${formatWeightDisplay(w)}kg 기준 약물 ${updated}건 재계산 완료`);
     }
 
@@ -2025,31 +2252,91 @@
     const Y_100 = INH_H + 11.5 * VIT_ROW;
     const Y_10  = INH_H + 29.5 * VIT_ROW;
 
+    function isSevoMode(pageObj = curPage()) {
+      return !!(pageObj && pageObj.checks && pageObj.checks['inh-sevo']);
+    }
+
+    function getInhScaleTicks(isSevo) {
+      return isSevo ? ['5.0', '4.0', '3.0', '2.0', '1.0', '0.5'] : ['3.0', '2.5', '2.0', '1.5', '1.0', '0.5'];
+    }
+
+    function updateInhalantAxisUI(pageObj = curPage()) {
+      const sevo = isSevoMode(pageObj);
+      const ticks = getInhScaleTicks(sevo);
+      const el = document.getElementById('inh-y-ticks');
+      if (el) {
+        el.innerHTML = ticks.map(t => `<span>${t}</span>`).join('');
+      }
+      const inhInp = document.getElementById('v-inh');
+      if (inhInp) {
+        inhInp.max = sevo ? '5.5' : '3.3';
+      }
+      const unitEl = document.getElementById('v-inh-unit-label');
+      if (unitEl) {
+        unitEl.textContent = sevo ? '% (SEVO)' : '% (ISO)';
+      }
+    }
+
     function vitalValToY(val) {
       if (!Number.isFinite(val)) return null;
-      const clamped = Math.max(5, Math.min(215, val));
-      if (clamped >= 100) return Y_200 + ((200 - clamped) / 100) * (Y_100 - Y_200);
-      return Y_100 + ((100 - clamped) / 90) * (Y_10 - Y_100);
+      const clamped = Math.max(5, Math.min(220, val));
+      let rowCenter;
+      if (clamped >= 100) {
+        // 100 -> row 11.5, 200 -> row 1.5, 220 -> row -0.5 (clamped inside SVG top margin)
+        rowCenter = 11.5 - ((clamped - 100) / 10);
+      } else {
+        rowCenter = 11.5 + ((100 - clamped) / 5);
+      }
+      return Math.max(INH_H + 3, Math.min(TOTAL_H - 3, INH_H + rowCenter * VIT_ROW));
     }
 
     function yToVitalVal(y) {
-      const clampedY = Math.max(INH_H + 2, Math.min(TOTAL_H - 2, y));
-      const val = clampedY <= Y_100
-        ? 200 - ((clampedY - Y_200) / (Y_100 - Y_200)) * 100
-        : 100 - ((clampedY - Y_100) / (Y_10 - Y_100)) * 90;
-      return Math.round(Math.max(5, Math.min(220, val)));
+      const rel = Math.max(3, Math.min(VIT_H - 3, y - INH_H));
+      const rowCenter = rel / VIT_ROW;
+      let val;
+      if (rowCenter <= 11.5) {
+        val = 100 + (11.5 - rowCenter) * 10;
+      } else {
+        val = 100 - (rowCenter - 11.5) * 5;
+      }
+      return Math.max(5, Math.min(220, Math.round(val)));
     }
 
-    function inhValToY(val) {
+    function inhValToY(val, pageObj = curPage()) {
       if (!Number.isFinite(val)) return null;
-      const clamped = Math.max(0.25, Math.min(3.25, val));
-      return (INH_ROW / 2) + ((3.0 - clamped) / 0.5) * INH_ROW;
+      const sevo = isSevoMode(pageObj);
+      if (!sevo) {
+        const clamped = Math.max(0.2, Math.min(3.3, val));
+        return Math.max(3, Math.min(INH_H - 3, (INH_ROW / 2) + ((3.0 - clamped) / 0.5) * INH_ROW));
+      } else {
+        // SEVO piecewise linear: 5.0->row0, 4.0->row1, 3.0->row2, 2.0->row3, 1.0->row4, 0.5->row5
+        const clamped = Math.max(0.2, Math.min(5.5, val));
+        let rowIdx;
+        if (clamped >= 1.0) {
+          rowIdx = 5.0 - clamped; // 5.0->0, 1.0->4, 5.5->-0.5
+        } else {
+          rowIdx = 4.0 + ((1.0 - clamped) / 0.5); // 1.0->4, 0.5->5
+        }
+        return Math.max(3, Math.min(INH_H - 3, (INH_ROW / 2) + rowIdx * INH_ROW));
+      }
     }
 
-    function yToInhVal(y) {
+    function yToInhVal(y, pageObj = curPage()) {
+      const sevo = isSevoMode(pageObj);
       const clampedY = Math.max(2, Math.min(INH_H - 2, y));
-      const raw = 3.0 - ((clampedY - INH_ROW / 2) / INH_ROW) * 0.5;
-      return Math.max(0.25, Math.min(3.25, Math.round(raw * 4) / 4));
+      const rowIdx = (clampedY - INH_ROW / 2) / INH_ROW;
+      let raw;
+      if (!sevo) {
+        raw = 3.0 - rowIdx * 0.5;
+        return Math.max(0.2, Math.min(3.3, Math.round(raw * 10) / 10));
+      } else {
+        if (rowIdx <= 4.0) {
+          raw = 5.0 - rowIdx;
+        } else {
+          raw = 1.0 - (rowIdx - 4.0) * 0.5;
+        }
+        return Math.max(0.2, Math.min(5.5, Math.round(raw * 10) / 10));
+      }
     }
 
     function buildGraphSvgMarkup(pageObj, highlightSlotIdx = -1) {
@@ -2082,7 +2369,7 @@
       const pulsePts = [];
       pageObj.slots.forEach((s, i) => {
         const cx = i * colW + colW / 2;
-        if (Number.isFinite(s.inh)) inhPts.push(`${cx.toFixed(1)},${inhValToY(s.inh).toFixed(1)}`);
+        if (Number.isFinite(s.inh)) inhPts.push(`${cx.toFixed(1)},${inhValToY(s.inh, pageObj).toFixed(1)}`);
         if (Number.isFinite(s.pulse)) pulsePts.push(`${cx.toFixed(1)},${vitalValToY(s.pulse).toFixed(1)}`);
       });
       if (inhPts.length > 1) parts.push(`<polyline fill="none" stroke="#111111" stroke-width="1" stroke-dasharray="2,2" points="${inhPts.join(' ')}" />`);
@@ -2092,7 +2379,7 @@
       pageObj.slots.forEach((s, i) => {
         const cx = i * colW + colW / 2;
         if (Number.isFinite(s.inh)) {
-          const y = inhValToY(s.inh);
+          const y = inhValToY(s.inh, pageObj);
           parts.push(`<path d="M${cx - 3} ${y - 1} L${cx - 0.5} ${y + 2.5} L${cx + 4} ${y - 3.5}" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`);
           if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="inh" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
         }
@@ -2287,7 +2574,14 @@
       document.getElementById('v-surg-start').checked = hasOwn ? !!cur.surgStart : false;
       document.getElementById('v-surg-end').checked = hasOwn ? !!cur.surgEnd : false;
 
-      document.getElementById('v-fluid').value = sourceBlock.fluid || '';
+      const rawFluid = sourceBlock.fluid || '';
+      if (rawFluid.endsWith('F')) {
+        setFluidMode('fold', false);
+        document.getElementById('v-fluid').value = rawFluid.replace(/F$/i, '').trim();
+      } else {
+        document.getElementById('v-fluid').value = rawFluid;
+      }
+      updateFluidFoldHint();
       document.getElementById('v-temp').value = sourceBlock.temp || '';
       document.getElementById('v-crt').value = sourceBlock.crt || '';
       document.getElementById('v-spo2').value = sourceBlock.spo2 || '';
@@ -2554,9 +2848,14 @@
         return Math.round(41 + (100 - v) / 5);                 // 100->R41, 10->R59
       }
 
-      function inhToRow(val) {
-        const v = Math.max(0.5, Math.min(3.0, val));
-        return Math.round(24 + (3.0 - v) / 0.5); // 3.0->R24, 0.5->R29
+      function inhToRow(val, sevo = false) {
+        if (!sevo) {
+          const v = Math.max(0.5, Math.min(3.0, val));
+          return Math.round(24 + (3.0 - v) / 0.5); // 3.0->R24, 0.5->R29
+        }
+        const v = Math.max(0.5, Math.min(5.0, val));
+        const rowOffset = v >= 1.0 ? (5.0 - v) : (4.0 + (1.0 - v) / 0.5);
+        return Math.round(24 + rowOffset);
       }
 
       const allVitalsRows = [];
@@ -3149,9 +3448,30 @@
     document.getElementById('f-wt').addEventListener('input', (e) => syncWeight(e.target.value));
     document.getElementById('f-wt').addEventListener('blur', (e) => syncWeight(e.target.value, false, true));
 
-    document.querySelectorAll('.quick-drug-btn').forEach(btn => {
-      btn.addEventListener('click', () => toggleQuickDrug(btn.dataset.quickDrug));
-    });
+    const quickDrugsContainer = document.getElementById('quick-drugs-body');
+    if (quickDrugsContainer) {
+      quickDrugsContainer.addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('[data-drug-remove]');
+        if (removeBtn) {
+          e.stopPropagation();
+          removeQuickDrug(removeBtn.dataset.drugRemove);
+          return;
+        }
+        const addBtn = e.target.closest('[data-quick-drug]');
+        if (addBtn) {
+          toggleQuickDrug(addBtn.dataset.quickDrug);
+        }
+      });
+      quickDrugsContainer.addEventListener('input', (e) => {
+        const doseInp = e.target.closest('[data-drug-dose-input]');
+        if (doseInp) {
+          const val = parseFloat(doseInp.value);
+          if (Number.isFinite(val) && val > 0) {
+            updateQuickDrugDoseValue(doseInp.dataset.drugDoseInput, val);
+          }
+        }
+      });
+    }
     document.getElementById('btn-recalc-drugs').addEventListener('click', recalculateQuickDrugDoses);
 
     document.getElementById('a4-sheet').addEventListener('input', (e) => {
@@ -3222,28 +3542,31 @@
     });
 
     document.getElementById('btn-plot-slot').addEventListener('click', () => {
-      const parseOpt = (id, maxVal) => {
+      const parseOpt = (id, maxVal, decimals = 1) => {
         let v = parseFloat(document.getElementById(id).value);
         if (!Number.isFinite(v)) return null;
+        if (v < 0) v = 0;
         if (maxVal && v > maxVal) v = maxVal;
-        return v;
+        const factor = Math.pow(10, decimals);
+        return Math.round(v * factor) / factor;
       };
       const p = curPage();
       const i = appState.selectedSlot;
+      const inhMax = isSevoMode(p) ? 5.5 : 3.3;
       p.slots[i] = {
-        inh: parseOpt('v-inh', 3.5),
-        pulse: parseOpt('v-pulse', 300),
-        resp: parseOpt('v-resp', 150),
-        etco2: parseOpt('v-etco2', 100),
-        sys: parseOpt('v-sys', 250),
-        mean: parseOpt('v-mean', 220),
-        dia: parseOpt('v-dia', 200),
+        inh: parseOpt('v-inh', inhMax, 1),
+        pulse: parseOpt('v-pulse', 220, 1),
+        resp: parseOpt('v-resp', 220, 1),
+        etco2: parseOpt('v-etco2', 220, 1),
+        sys: parseOpt('v-sys', 220, 1),
+        mean: parseOpt('v-mean', 220, 1),
+        dia: parseOpt('v-dia', 220, 1),
         surgStart: document.getElementById('v-surg-start').checked,
         surgEnd: document.getElementById('v-surg-end').checked
       };
 
       const bi = Math.floor(i / 3);
-      const fl = document.getElementById('v-fluid').value.trim();
+      const fl = formatFluidForChart(document.getElementById('v-fluid').value.trim());
       const tp = document.getElementById('v-temp').value.trim();
       const cr = document.getElementById('v-crt').value.trim();
       const sp = document.getElementById('v-spo2').value.trim();
@@ -3879,24 +4202,212 @@
       });
     }
 
-    // Collapsible Quick Patient Card on PC
-    const btnTogglePcPatient = document.getElementById('btn-toggle-pc-patient');
-    const mobilePatientCard = document.getElementById('mobile-patient-card');
-    const pcPatientLabel = document.getElementById('pc-patient-toggle-label');
-    if (btnTogglePcPatient && mobilePatientCard) {
-      btnTogglePcPatient.addEventListener('click', () => {
-        const isOpen = !mobilePatientCard.classList.contains('lg:hidden');
-        if (isOpen) {
-          mobilePatientCard.classList.add('lg:hidden', 'hidden');
-          btnTogglePcPatient.setAttribute('aria-expanded', 'false');
-          pcPatientLabel.textContent = '펼치기';
-        } else {
-          mobilePatientCard.classList.remove('lg:hidden', 'hidden');
-          btnTogglePcPatient.setAttribute('aria-expanded', 'true');
-          pcPatientLabel.textContent = '접기';
+
+    // ── 1. Fluids (mL/hr) ↔ Fold (F, 1F = 2.5 mL/kg/hr) Mode Toggle ──
+    function getFluidMode() {
+      return curPage().fluidMode === 'fold' ? 'fold' : 'ml';
+    }
+    function applyFluidModeUI() {
+      const mode = getFluidMode();
+      const btn = document.getElementById('btn-fluid-mode');
+      const inp = document.getElementById('v-fluid');
+      if (btn) {
+        btn.textContent = mode === 'fold' ? 'Fold (F)' : 'Fluids';
+        btn.classList.toggle('is-fold', mode === 'fold');
+      }
+      if (inp) {
+        inp.placeholder = mode === 'fold' ? '1.0' : '60';
+      }
+      updateFluidFoldHint();
+    }
+    function updateFluidFoldHint() {
+      const hint = document.getElementById('v-fluid-fold-hint');
+      if (!hint) return;
+      if (getFluidMode() !== 'fold') {
+        hint.classList.add('hidden');
+        hint.textContent = '';
+        return;
+      }
+      const foldVal = parseFloat(document.getElementById('v-fluid').value);
+      const wt = parseFloat(document.getElementById('ctrl-weight').value);
+      hint.classList.remove('hidden');
+      if (Number.isFinite(foldVal) && foldVal > 0 && Number.isFinite(wt) && wt > 0) {
+        const mlHr = Math.round(foldVal * 2.5 * wt * 10) / 10;
+        hint.textContent = `= ${mlHr} mL/hr`;
+      } else if (!Number.isFinite(wt) || wt <= 0) {
+        hint.textContent = '1F = 2.5mL/kg/h';
+      } else {
+        hint.textContent = '단위: F';
+      }
+    }
+    function formatFluidForChart(rawVal) {
+      if (!rawVal) return '';
+      const num = parseFloat(rawVal.replace(/F$/i, ''));
+      if (!Number.isFinite(num)) return rawVal;
+      const rounded = Math.round(num * 10) / 10;
+      if (getFluidMode() === 'fold') {
+        return `${rounded}F`;
+      }
+      return String(rounded);
+    }
+    function setFluidMode(mode, convertCurrent = true) {
+      const prevMode = getFluidMode();
+      curPage().fluidMode = mode === 'fold' ? 'fold' : 'ml';
+      if (convertCurrent && prevMode !== curPage().fluidMode) {
+        const inp = document.getElementById('v-fluid');
+        const curVal = parseFloat((inp.value || '').replace(/F$/i, ''));
+        const wt = parseFloat(document.getElementById('ctrl-weight').value);
+        if (Number.isFinite(curVal) && curVal > 0 && Number.isFinite(wt) && wt > 0) {
+          if (curPage().fluidMode === 'fold') {
+            inp.value = String(Math.round((curVal / (2.5 * wt)) * 10) / 10);
+          } else {
+            inp.value = String(Math.round((curVal * 2.5 * wt) * 10) / 10);
+          }
         }
+      }
+      applyFluidModeUI();
+    }
+    const btnFluidMode = document.getElementById('btn-fluid-mode');
+    if (btnFluidMode) {
+      btnFluidMode.addEventListener('click', () => {
+        setFluidMode(getFluidMode() === 'fold' ? 'ml' : 'fold', true);
+        scheduleAutosave();
       });
     }
+    document.getElementById('v-fluid').addEventListener('input', updateFluidFoldHint);
+    document.getElementById('ctrl-weight').addEventListener('input', updateFluidFoldHint);
+
+    // ── 2. ISO (0.5~3.0) ↔ SEVO (0.5~5.0) Exclusive Toggle & Y-Axis Rescale ──
+    const chkIso = document.getElementById('inh-iso');
+    const chkSevo = document.getElementById('inh-sevo');
+    function handleInhalantSwitch(selected) {
+      if (selected === 'iso') {
+        chkIso.checked = true;
+        chkSevo.checked = false;
+      } else {
+        chkSevo.checked = true;
+        chkIso.checked = false;
+      }
+      syncDomToCurrentPage();
+      updateInhalantAxisUI();
+      renderGraphSvg();
+      if (typeof syncMobilePatientFromSheet === 'function') syncMobilePatientFromSheet();
+      scheduleAutosave();
+    }
+    if (chkIso && chkSevo) {
+      chkIso.addEventListener('change', () => { if (chkIso.checked) handleInhalantSwitch('iso'); else { chkIso.checked = true; } });
+      chkSevo.addEventListener('change', () => { if (chkSevo.checked) handleInhalantSwitch('sevo'); else { chkSevo.checked = true; } });
+    }
+    document.querySelectorAll('[data-sync-check="inh-iso"]').forEach(b => {
+      b.addEventListener('click', () => setTimeout(() => handleInhalantSwitch('iso'), 0));
+    });
+    document.querySelectorAll('[data-sync-check="inh-sevo"]').forEach(b => {
+      b.addEventListener('click', () => setTimeout(() => handleInhalantSwitch('sevo'), 0));
+    });
+
+    // ── 3. Vital Steppers (▲/▼: 0.1 or 1 step, 1-decimal max, Chart Max +10% Cap) ──
+    function getVitalRule(id) {
+      switch (id) {
+        case 'v-inh':   return { step: 0.1, decimals: 1, min: 0, max: isSevoMode() ? 5.5 : 3.3, def: isSevoMode() ? 2.0 : 1.5 };
+        case 'v-pulse': return { step: 1,   decimals: 0, min: 0, max: 220, def: 120 };
+        case 'v-resp':  return { step: 1,   decimals: 0, min: 0, max: 220, def: 16 };
+        case 'v-etco2': return { step: 1,   decimals: 0, min: 0, max: 220, def: 40 };
+        case 'v-sys':   return { step: 1,   decimals: 0, min: 0, max: 220, def: 105 };
+        case 'v-mean':  return { step: 1,   decimals: 0, min: 0, max: 220, def: 75 };
+        case 'v-dia':   return { step: 1,   decimals: 0, min: 0, max: 220, def: 60 };
+        case 'v-fluid': return getFluidMode() === 'fold'
+          ? { step: 0.1, decimals: 1, min: 0, max: 22, def: 1.0 }
+          : { step: 1,   decimals: 1, min: 0, max: 1100, def: 30 };
+        case 'v-temp':  return { step: 0.1, decimals: 1, min: 25, max: 44.0, def: 38.0 };
+        case 'v-spo2':  return { step: 1,   decimals: 0, min: 0, max: 100, def: 99 };
+        case 'v-o2':    return { step: 0.1, decimals: 1, min: 0, max: 11.0, def: 1.0 };
+        default:        return { step: 1,   decimals: 1, min: 0, max: 220, def: 0 };
+      }
+    }
+    function sanitizeVitalInput(id, notifyClamp = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const raw = String(el.value || '').trim();
+      if (raw === '') return;
+      let val = parseFloat(raw);
+      if (!Number.isFinite(val)) return;
+      const rule = getVitalRule(id);
+      let clamped = false;
+      if (val > rule.max) { val = rule.max; clamped = true; }
+      if (val < rule.min) { val = rule.min; }
+      // Enforce max 1 decimal place
+      val = Math.round(val * 10) / 10;
+      el.value = rule.decimals === 0 ? String(Math.round(val)) : String(val);
+      if (clamped && notifyClamp) {
+        showToast(`차트 최대 표기치의 +10%(${rule.max})까지만 입력할 수 있습니다.`);
+      }
+      if (id === 'v-fluid') updateFluidFoldHint();
+    }
+    document.getElementById('pane-vitals').addEventListener('click', (e) => {
+      const btn = e.target.closest('.vital-step-btn');
+      if (!btn) return;
+      const id = btn.dataset.stepTarget;
+      const dir = parseInt(btn.dataset.stepDir, 10) || 1;
+      const el = document.getElementById(id);
+      if (!el) return;
+      const rule = getVitalRule(id);
+      const cur = parseFloat(el.value);
+      let next = Number.isFinite(cur) ? (cur + dir * rule.step) : rule.def;
+      next = Math.max(rule.min, Math.min(rule.max, Math.round(next * 10) / 10));
+      el.value = rule.decimals === 0 ? String(Math.round(next)) : String(next);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    ['v-inh', 'v-pulse', 'v-resp', 'v-etco2', 'v-sys', 'v-mean', 'v-dia', 'v-fluid', 'v-temp', 'v-spo2', 'v-o2'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('change', () => sanitizeVitalInput(id, true));
+      el.addEventListener('blur', () => sanitizeVitalInput(id, false));
+    });
+
+    // ── 4. PC Quick Patient & Anesthesia Info Popup Modal (Click Header Icon) ──
+    const pcPatientModal = document.getElementById('pc-patient-modal');
+    const pcPatientModalBody = document.getElementById('pc-patient-modal-body');
+    const mobilePatientCardEl = document.getElementById('mobile-patient-card');
+    const mobilePatientCardHome = document.getElementById('mobile-patient-card-home');
+
+    function openPcPatientModal() {
+      if (!pcPatientModal || !mobilePatientCardEl) return;
+      if (window.innerWidth < 1024) {
+        setMobileTab('patient');
+        return;
+      }
+      pcPatientModalBody.appendChild(mobilePatientCardEl);
+      mobilePatientCardEl.classList.remove('lg:hidden', 'hidden');
+      pcPatientModal.classList.remove('hidden');
+      pcPatientModal.classList.add('flex');
+      if (typeof syncMobilePatientFromSheet === 'function') syncMobilePatientFromSheet();
+      const nameInp = document.getElementById('m-f-name');
+      if (nameInp) setTimeout(() => nameInp.focus(), 40);
+    }
+    function closePcPatientModal() {
+      if (!pcPatientModal || !mobilePatientCardEl) return;
+      pcPatientModal.classList.add('hidden');
+      pcPatientModal.classList.remove('flex');
+      if (mobilePatientCardHome) {
+        mobilePatientCardHome.appendChild(mobilePatientCardEl);
+        mobilePatientCardEl.classList.add('lg:hidden');
+      }
+    }
+    const btnPcPatientPopup = document.getElementById('btn-pc-patient-popup');
+    if (btnPcPatientPopup) btnPcPatientPopup.addEventListener('click', openPcPatientModal);
+    const btnClosePcPatient = document.getElementById('btn-close-pc-patient');
+    if (btnClosePcPatient) btnClosePcPatient.addEventListener('click', closePcPatientModal);
+    if (pcPatientModal) {
+      pcPatientModal.addEventListener('click', (e) => {
+        if (e.target === pcPatientModal) closePcPatientModal();
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && pcPatientModal && !pcPatientModal.classList.contains('hidden')) {
+        closePcPatientModal();
+      }
+    });
 
     // Enter key inside #pane-vitals submits btn-plot-slot immediately
     document.getElementById('pane-vitals').addEventListener('keydown', (e) => {
