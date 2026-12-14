@@ -581,6 +581,62 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    @media (min-width: 1024px) {
+      #screen-workspace {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 1.25rem !important;
+      }
+      #workspace-aside {
+        flex-shrink: 0 !important;
+      }
+      #pane-chart {
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+      }
+      #workspace-aside {
+        width: 500px !important;
+        position: sticky !important;
+        top: 108px !important;
+        max-height: calc(100vh - 120px) !important;
+        overflow-y: auto !important;
+      }
+      #quick-drugs-body .grid-cols-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+    }
+    .hidden { display: none !important; }
+    .pc-thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .pc-thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(124, 82, 51, 0.28);
+      border-radius: 999px;
+    }
+    .pc-thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .pc-thin-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(124, 82, 51, 0.28) transparent;
+    }
+    .quick-drug-btn {
+      min-height: 44px;
+      padding: 10px 8px;
+      font-size: 13px;
+      line-height: 1.15;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    #pane-vitals .m-input {
+      min-height: 46px;
+    }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -604,8 +660,8 @@
       touch-action: none !important;
     }
 
-    /* Mobile tab visibility (< 1280px). Desktop (xl: >= 1280px) always shows workspace side-by-side */
-    @media (max-width: 1279px) {
+    /* Mobile tab visibility (< 1024px). Desktop (lg: >= 1024px) always shows workspace side-by-side */
+    @media (max-width: 1023px) {
       body {
         padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
       }
@@ -616,6 +672,9 @@
       body[data-mobile-tab="patient"] #pane-vitals,
       body[data-mobile-tab="patient"] #pane-chart {
         display: none !important;
+      }
+      body[data-mobile-tab="patient"] #mobile-patient-card {
+        display: block !important;
       }
       body[data-mobile-tab="chart"] #workspace-aside,
       body[data-mobile-tab="chart"] #pane-vitals,
@@ -685,7 +744,7 @@
 </head>
 <body class="min-h-screen" data-mobile-tab="patient">
   <!-- Toast (Below header on mobile, bottom-right on desktop, non-blocking) -->
-  <div id="toast" class="no-print pointer-events-none fixed left-4 right-4 xl:left-auto xl:bottom-5 xl:right-5 z-[60] hidden items-center justify-center xl:justify-start gap-2 rounded-2xl glass-toast px-4 py-3 text-sm font-bold text-center xl:text-left">
+  <div id="toast" class="no-print pointer-events-none fixed left-4 right-4 lg:left-auto lg:bottom-5 lg:right-5 z-[60] hidden items-center justify-center xl:justify-start gap-2 rounded-2xl glass-toast px-4 py-3 text-sm font-bold text-center xl:text-left">
     <span id="toast-msg">저장되었습니다.</span>
   </div>
 
@@ -703,11 +762,17 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-extrabold glass-text-heading truncate leading-tight">마취 차트 기록</h1>
-          <div id="header-pet-summary" class="text-[11px] font-semibold glass-text-muted truncate leading-tight xl:hidden">체중 미입력</div>
+          <div id="header-pet-summary" class="text-[11px] font-semibold glass-text-muted truncate leading-tight lg:hidden">체중 미입력</div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
+        <!-- 5-min Anesthesia Record Timer -->
+        <button id="vital-timer-badge" type="button" title="클릭하여 5분 타이머 시작/초기화"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold glass-badge tabular-nums cursor-pointer whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-current opacity-75"></span>
+          <span id="vital-timer-text">5분 타이머</span>
+        </button>
         <!-- Desktop secondary buttons -->
         <button id="btn-install" type="button" class="hidden md:inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-bold glass-pill-idle cursor-pointer whitespace-nowrap" title="홈 화면에 앱으로 설치">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -792,10 +857,10 @@
   </header>
 
   <!-- SCREEN WORKSPACE (Hidden when printing; #print-all-pages prints ALL sheets) -->
-  <div id="screen-workspace" class="max-w-[1560px] mx-auto px-3 sm:px-5 py-4 flex flex-col xl:flex-row gap-5 items-start justify-center">
+  <div id="screen-workspace" class="max-w-[1560px] mx-auto px-3 sm:px-5 py-4 flex flex-col lg:flex-row gap-5 items-start justify-center">
 
     <!-- LEFT: Enlarged Auto-Entry Panel (On mobile, split into Tab 1 '환자·약물' & Tab 2 '바이탈 입력') -->
-    <aside id="workspace-aside" class="no-print w-full xl:w-[460px] shrink-0 space-y-4 xl:sticky xl:top-[108px] xl:max-h-[calc(100vh-120px)] xl:overflow-y-auto no-scrollbar xl:pb-4">
+    <aside id="workspace-aside" class="no-print w-full lg:w-[500px] shrink-0 space-y-4 lg:sticky lg:top-[108px] lg:max-h-[calc(100vh-120px)] lg:overflow-y-auto pc-thin-scroll lg:pr-1 lg:pb-4">
 
       <!-- PANE: PATIENT & DRUGS (Panel 1 + Mobile Patient Quick Card) -->
       <div id="pane-patient" class="space-y-4">
@@ -810,6 +875,10 @@
               <button id="btn-recalc-drugs" type="button" title="현재 체중 기준으로 이미 기입된 약물 용량 재계산"
                 class="text-xs font-extrabold px-2.5 py-1 rounded-full glass-pill-idle cursor-pointer whitespace-nowrap">
                 재계산
+              </button>
+              <button id="btn-toggle-drugs" type="button" aria-expanded="true" title="마취 유지 중 바이탈 창을 위로 올리려면 약물 목록을 접으세요"
+                class="hidden lg:inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-full glass-pill-idle cursor-pointer whitespace-nowrap">
+                <span id="drug-toggle-label">접기</span>
               </button>
             </div>
           </div>
@@ -827,31 +896,39 @@
             </div>
           </div>
 
-          <div class="space-y-3">
+          <div id="quick-drugs-body" class="space-y-3">
             <div>
-              <div class="text-xs font-bold glass-text-muted mb-2">전처치 약물 <span class="font-medium opacity-80">(탭: 추가 / 재탭: 삭제)</span></div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-quick-drug="cefazolin" class="quick-drug-btn m-chip-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold glass-pill-idle cursor-pointer">Cefazolin</button>
-                <button type="button" data-quick-drug="amc" class="quick-drug-btn m-chip-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold glass-pill-idle cursor-pointer">AMC</button>
-                <button type="button" data-quick-drug="maropitant" class="quick-drug-btn m-chip-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold glass-pill-idle cursor-pointer">Maropitant</button>
-                <button type="button" data-quick-drug="atropine" class="quick-drug-btn m-chip-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold glass-pill-idle cursor-pointer">Atropine</button>
-                <button type="button" data-quick-drug="butorphanol" class="quick-drug-btn m-chip-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold glass-pill-idle cursor-pointer">Butorphanol</button>
-                <button type="button" data-quick-drug="midazolam" class="quick-drug-btn m-chip-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold glass-pill-idle cursor-pointer">Midazolam</button>
+              <div class="text-xs font-bold glass-text-muted mb-2">전처치 약물 <span class="font-medium opacity-80">(클릭: 추가 / 재클릭: 삭제)</span></div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-quick-drug="cefazolin" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-idle cursor-pointer">Cefazolin</button>
+                <button type="button" data-quick-drug="amc" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-idle cursor-pointer">AMC</button>
+                <button type="button" data-quick-drug="maropitant" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-idle cursor-pointer">Maropitant</button>
+                <button type="button" data-quick-drug="atropine" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-idle cursor-pointer">Atropine</button>
+                <button type="button" data-quick-drug="butorphanol" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-idle cursor-pointer">Butorphanol</button>
+                <button type="button" data-quick-drug="midazolam" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-idle cursor-pointer">Midazolam</button>
               </div>
             </div>
             <div>
               <div class="text-xs font-bold glass-text-muted mb-2">유도 약물 (Induction Agent)</div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-quick-drug="propofol" class="quick-drug-btn m-chip-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold glass-pill-ind cursor-pointer">Propofol</button>
-                <button type="button" data-quick-drug="ketamine" class="quick-drug-btn m-chip-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold glass-pill-ind cursor-pointer">Ketamine</button>
-                <button type="button" data-quick-drug="xylazine" class="quick-drug-btn m-chip-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold glass-pill-ind cursor-pointer">Xylazine</button>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-quick-drug="propofol" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-ind cursor-pointer">Propofol</button>
+                <button type="button" data-quick-drug="ketamine" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-ind cursor-pointer">Ketamine</button>
+                <button type="button" data-quick-drug="xylazine" class="quick-drug-btn m-chip-toggle rounded-2xl font-bold glass-pill-ind cursor-pointer">Xylazine</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Mobile-Only Quick Patient & Anesthesia Info Card (2-way synced with #a4-sheet) -->
-        <div id="mobile-patient-card" class="xl:hidden glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
+        <!-- PC Quick Patient Info Toggle Bar -->
+        <div class="hidden lg:block">
+          <button id="btn-toggle-pc-patient" type="button" aria-expanded="false"
+            class="w-full glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs font-extrabold glass-text-heading cursor-pointer hover:opacity-90">
+            <span>환자 · 마취 기본정보 빠른 입력 (A4 연동)</span>
+            <span id="pc-patient-toggle-label" class="px-2.5 py-0.5 rounded-full glass-pill-idle text-[11px]">펼치기</span>
+          </button>
+        </div>
+        <div id="mobile-patient-card" class="hidden lg:hidden glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-sm sm:text-base font-extrabold glass-text-heading tracking-tight">
               환자 · 마취 정보 빠른 입력
@@ -1083,16 +1160,16 @@
             칸 삭제
           </button>
           <button id="btn-plot-slot" type="button" class="min-h-[48px] flex-1 px-4 rounded-full text-base font-extrabold glass-btn-primary cursor-pointer whitespace-nowrap">
-            차트에 기록 (+5분)
+            차트에 기록 (+5분) <span class="hidden lg:inline opacity-75 text-xs font-bold ml-1">[Enter]</span>
           </button>
         </div>
       </div>
     </aside>
 
     <!-- RIGHT: ACTIVE EDITABLE A4 ANESTHESIA RECORD (Tab 3 on mobile) -->
-    <div id="pane-chart" class="w-full min-w-0 flex flex-col items-stretch xl:items-center">
+    <div id="pane-chart" class="w-full min-w-0 flex flex-col items-stretch lg:items-center">
       <!-- Chart Zoom & Tip Bar (Compact Liquid Glass Floating Capsule) -->
-      <div id="chart-zoom-bar" class="no-print w-full mb-3 flex flex-wrap items-center justify-center gap-2 xl:sticky xl:top-[108px] xl:z-20">
+      <div id="chart-zoom-bar" class="no-print w-full mb-3 flex flex-wrap items-center justify-center gap-2 lg:sticky lg:top-[108px] lg:z-20">
         <div class="glass-zoom-capsule inline-flex items-center p-1 rounded-full gap-0.5">
           <button type="button" data-zoom="fit" class="chart-zoom-btn min-h-[34px] px-3.5 rounded-full text-xs font-extrabold cursor-pointer glass-zoom-seg-active whitespace-nowrap">화면 맞춤</button>
           <button type="button" data-zoom="1" class="chart-zoom-btn min-h-[34px] px-3.5 rounded-full text-xs font-extrabold cursor-pointer glass-zoom-seg-idle whitespace-nowrap">100%</button>
@@ -1413,7 +1490,7 @@
   </div>
 
   <!-- MOBILE FLOATING PILL NAVIGATION DOCK (< xl, Hidden on Print) -->
-  <nav id="mobile-bottom-nav" class="no-print xl:hidden fixed left-4 right-4 max-w-[360px] mx-auto z-40 rounded-full glass-nav p-1.5" aria-label="모바일 주요 메뉴">
+  <nav id="mobile-bottom-nav" class="no-print lg:hidden fixed left-4 right-4 max-w-[360px] mx-auto z-40 rounded-full glass-nav p-1.5" aria-label="모바일 주요 메뉴">
     <div class="grid grid-cols-3 gap-1">
       <button type="button" data-tab="patient" class="mobile-nav-btn flex flex-col items-center justify-center min-h-[54px] py-1.5 px-2 rounded-full transition cursor-pointer glass-nav-active font-extrabold">
         <svg class="w-[22px] h-[22px] mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -3682,7 +3759,7 @@
     });
 
     // A4 Chart Zoom / Auto-Fit (Mobile + Desktop)
-    let currentChartZoom = window.innerWidth >= 1280 ? '1' : 'fit';
+    let currentChartZoom = window.innerWidth >= 1024 ? '1' : 'fit';
     function applyChartZoom(mode = currentChartZoom) {
       currentChartZoom = mode;
       const outer = document.getElementById('chart-scale-outer');
@@ -3747,11 +3824,155 @@
 
     window.addEventListener('resize', () => {
       closeMoreMenu();
-      if (document.body.dataset.mobileTab === 'chart' || window.innerWidth >= 1280) {
+      if (document.body.dataset.mobileTab === 'chart' || window.innerWidth >= 1024) {
         applyChartZoom(currentChartZoom);
       }
-      if (document.body.dataset.mobileTab === 'patient' && window.innerWidth < 1280) {
+      if (document.body.dataset.mobileTab === 'patient' && window.innerWidth < 1024) {
         autoGrowMobileRemarks();
+      }
+    });
+
+    // ── PC Mode Accessibility & Workflow Enhancements ──
+    const AUTOSAVE_KEY = 'vet_anesthesia_chart_autosave_v1';
+    let autosaveTimer = null;
+
+    function saveDraftToLocal() {
+      try {
+        syncDomToCurrentPage();
+        const snap = collectAllPagesSnapshot();
+        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(snap));
+      } catch (e) {}
+    }
+    function scheduleAutosave() {
+      clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(saveDraftToLocal, 350);
+    }
+    function loadDraftFromLocal() {
+      try {
+        const raw = localStorage.getItem(AUTOSAVE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.pages) || !parsed.pages.length) return false;
+        const hasContent = parsed.pages.some(p =>
+          Object.values(p.inputs || {}).some(v => String(v || '').trim() !== '') ||
+          (p.slots || []).some(slotHasAnyData)
+        );
+        if (!hasContent) return false;
+        applyAllPagesSnapshot(parsed);
+        return true;
+      } catch (e) { return false; }
+    }
+
+    // Hook autosave into inputs & actions
+    document.getElementById('screen-workspace').addEventListener('input', scheduleAutosave);
+    document.getElementById('screen-workspace').addEventListener('change', scheduleAutosave);
+
+    // Collapsible Quick Drug Drawer on PC
+    const btnToggleDrugs = document.getElementById('btn-toggle-drugs');
+    const quickDrugsBody = document.getElementById('quick-drugs-body');
+    const drugToggleLabel = document.getElementById('drug-toggle-label');
+    if (btnToggleDrugs && quickDrugsBody) {
+      btnToggleDrugs.addEventListener('click', () => {
+        const isHidden = quickDrugsBody.classList.toggle('hidden');
+        btnToggleDrugs.setAttribute('aria-expanded', String(!isHidden));
+        drugToggleLabel.textContent = isHidden ? '펼치기' : '접기';
+      });
+    }
+
+    // Collapsible Quick Patient Card on PC
+    const btnTogglePcPatient = document.getElementById('btn-toggle-pc-patient');
+    const mobilePatientCard = document.getElementById('mobile-patient-card');
+    const pcPatientLabel = document.getElementById('pc-patient-toggle-label');
+    if (btnTogglePcPatient && mobilePatientCard) {
+      btnTogglePcPatient.addEventListener('click', () => {
+        const isOpen = !mobilePatientCard.classList.contains('lg:hidden');
+        if (isOpen) {
+          mobilePatientCard.classList.add('lg:hidden', 'hidden');
+          btnTogglePcPatient.setAttribute('aria-expanded', 'false');
+          pcPatientLabel.textContent = '펼치기';
+        } else {
+          mobilePatientCard.classList.remove('lg:hidden', 'hidden');
+          btnTogglePcPatient.setAttribute('aria-expanded', 'true');
+          pcPatientLabel.textContent = '접기';
+        }
+      });
+    }
+
+    // Enter key inside #pane-vitals submits btn-plot-slot immediately
+    document.getElementById('pane-vitals').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
+        e.preventDefault();
+        document.getElementById('btn-plot-slot').click();
+      }
+    });
+
+    // 5-Minute Recording Countdown Timer
+    let vitalTimerEndMs = null;
+    let vitalTimerInterval = null;
+    const timerBadge = document.getElementById('vital-timer-badge');
+    const timerText = document.getElementById('vital-timer-text');
+
+    function updateVitalTimerDisplay() {
+      if (!timerBadge || !timerText || !vitalTimerEndMs) return;
+      const diffSec = Math.ceil((vitalTimerEndMs - Date.now()) / 1000);
+      if (diffSec <= 0) {
+        const overSec = Math.abs(diffSec);
+        const mm = String(Math.floor(overSec / 60)).padStart(2, '0');
+        const ss = String(overSec % 60).padStart(2, '0');
+        timerText.textContent = `기록 지연 +${mm}:${ss}`;
+        timerBadge.style.background = '#B4533C';
+        timerBadge.style.color = '#FFFDF9';
+      } else {
+        const mm = String(Math.floor(diffSec / 60)).padStart(2, '0');
+        const ss = String(diffSec % 60).padStart(2, '0');
+        timerText.textContent = `다음 기록 ${mm}:${ss}`;
+        timerBadge.style.background = diffSec <= 30 ? '#C97A3E' : '';
+        timerBadge.style.color = diffSec <= 30 ? '#FFFDF9' : '';
+      }
+    }
+    function startFiveMinTimer() {
+      vitalTimerEndMs = Date.now() + 5 * 60 * 1000;
+      if (vitalTimerInterval) clearInterval(vitalTimerInterval);
+      updateVitalTimerDisplay();
+      vitalTimerInterval = setInterval(updateVitalTimerDisplay, 1000);
+    }
+    if (timerBadge) {
+      timerBadge.addEventListener('click', () => {
+        if (vitalTimerInterval) {
+          clearInterval(vitalTimerInterval);
+          vitalTimerInterval = null;
+          vitalTimerEndMs = null;
+          timerBadge.style.background = '';
+          timerBadge.style.color = '';
+          timerText.textContent = '5분 타이머';
+        } else {
+          startFiveMinTimer();
+        }
+      });
+    }
+    document.getElementById('btn-plot-slot').addEventListener('click', () => {
+      startFiveMinTimer();
+      scheduleAutosave();
+    });
+    document.getElementById('btn-del-slot').addEventListener('click', scheduleAutosave);
+
+    // Clear autosave when user explicitly clicks clearAll()
+    const _origClearAll = clearAll;
+    clearAll = function() {
+      try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {}
+      _origClearAll();
+    };
+
+    // Warn before accidental tab close / refresh if chart has data
+    window.addEventListener('beforeunload', (e) => {
+      const hasData = appState.pages.some(p =>
+        (p.inputs && (p.inputs['f-name'] || p.inputs['f-chart-no'])) ||
+        (p.slots && p.slots.some(slotHasAnyData))
+      );
+      if (hasData) {
+        saveDraftToLocal();
+        e.preventDefault();
+        e.returnValue = '';
       }
     });
 
@@ -3826,7 +4047,20 @@
     applyThemeMode(getSavedThemeMode(), false);
     buildMedRows();
     document.getElementById('vitals-y-axis').innerHTML = buildVitalsYAxisHtml();
-    loadDemoData();
+    (() => {
+      if (!loadDraftFromLocal()) {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(Math.floor(now.getMinutes() / 5) * 5).padStart(2, '0');
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const blank = makeBlankPage(`${hh}:${mm}`);
+        blank.inputs['f-date'] = today;
+        appState.pages = [blank];
+        appState.currentPageIdx = 0;
+        appState.selectedSlot = 0;
+        loadCurrentPageToDom();
+      }
+    })();
     applyChartZoom(currentChartZoom);
   </script>
 </body>
