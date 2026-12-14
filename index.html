@@ -602,7 +602,7 @@
         max-height: calc(100vh - 120px) !important;
         overflow-y: auto !important;
       }
-      #quick-drugs-body .grid-cols-3 {
+      #quick-drugs-body .sm\:grid-cols-3 {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 0.5rem;
@@ -625,9 +625,12 @@
     }
     .quick-drug-btn {
       min-height: 44px;
-      padding: 10px 8px;
+      padding: 10px 10px;
       font-size: 13px;
       line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1084,7 +1087,7 @@
           <div id="quick-drugs-body" class="space-y-3">
             <div>
               <div class="text-xs font-bold glass-text-muted mb-2">전처치 약물 <span class="font-medium opacity-80">(클릭: 추가 · 용량 직접 수정 · × 취소)</span></div>
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <div class="quick-drug-slot" data-drug-slot="cefazolin"></div>
                 <div class="quick-drug-slot" data-drug-slot="amc"></div>
                 <div class="quick-drug-slot" data-drug-slot="maropitant"></div>
@@ -1095,7 +1098,7 @@
             </div>
             <div>
               <div class="text-xs font-bold glass-text-muted mb-2">유도 약물 (Induction Agent)</div>
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <div class="quick-drug-slot" data-drug-slot="propofol"></div>
                 <div class="quick-drug-slot" data-drug-slot="ketamine"></div>
                 <div class="quick-drug-slot" data-drug-slot="xylazine"></div>
