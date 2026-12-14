@@ -789,6 +789,7 @@
     .quick-drug-remove-x:hover {
       background: #B4533C;
     }
+    #quick-drugs-body.is-collapsed { display: none; }
     #btn-fluid-mode.is-fold {
       background: #7C5233;
       color: #FFFDF9;
@@ -1079,7 +1080,7 @@
             </div>
             <div>
               <label for="ctrl-weight" class="block text-xs font-bold glass-text-muted mb-1.5">체중 (kg · 최대 100)</label>
-              <input id="ctrl-weight" type="text" inputmode="decimal" autocomplete="off" value="6.1" placeholder="예: 6.15"
+              <input id="ctrl-weight" type="text" inputmode="decimal" autocomplete="off" value="" placeholder="예: 6.15"
                 class="m-input w-full rounded-2xl px-3.5 py-2 font-extrabold tabular-nums" />
             </div>
           </div>
@@ -3305,6 +3306,7 @@
     }
 
     function loadDemoData() {
+      isViewingDemo = true;
       const today = new Date();
       const yy = String(today.getFullYear()).slice(-2);
       const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -4226,17 +4228,28 @@
     });
 
     // ── PC Mode Accessibility & Workflow Enhancements ──
-    const AUTOSAVE_KEY = 'vet_anesthesia_chart_autosave_v1';
+    const AUTOSAVE_KEY = 'vet_anesthesia_chart_autosave_v2';
+    try { localStorage.removeItem('vet_anesthesia_chart_autosave_v1'); } catch (e) {}
     let autosaveTimer = null;
+    let isViewingDemo = false;
+
+    function isDemoSnapshot(snap) {
+      if (!snap || !Array.isArray(snap.pages) || !snap.pages.length) return false;
+      const inp = snap.pages[0].inputs || {};
+      return inp['f-name'] === '보리' && inp['f-chart-no'] === '2025-0412';
+    }
 
     function saveDraftToLocal() {
+      if (isViewingDemo) return;
       try {
         syncDomToCurrentPage();
         const snap = collectAllPagesSnapshot();
+        if (isDemoSnapshot(snap)) return;
         localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(snap));
       } catch (e) {}
     }
     function scheduleAutosave() {
+      if (isViewingDemo) return;
       clearTimeout(autosaveTimer);
       autosaveTimer = setTimeout(saveDraftToLocal, 350);
     }
@@ -4246,8 +4259,12 @@
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.pages) || !parsed.pages.length) return false;
+        if (isDemoSnapshot(parsed)) {
+          localStorage.removeItem(AUTOSAVE_KEY);
+          return false;
+        }
         const hasContent = parsed.pages.some(p =>
-          Object.values(p.inputs || {}).some(v => String(v || '').trim() !== '') ||
+          Object.entries(p.inputs || {}).some(([k, v]) => k !== 'f-date' && String(v || '').trim() !== '') ||
           (p.slots || []).some(slotHasAnyData)
         );
         if (!hasContent) return false;
@@ -4266,7 +4283,7 @@
     const drugToggleLabel = document.getElementById('drug-toggle-label');
     if (btnToggleDrugs && quickDrugsBody) {
       btnToggleDrugs.addEventListener('click', () => {
-        const isHidden = quickDrugsBody.classList.toggle('hidden');
+        const isHidden = quickDrugsBody.classList.toggle('is-collapsed');
         btnToggleDrugs.setAttribute('aria-expanded', String(!isHidden));
         drugToggleLabel.textContent = isHidden ? '펼치기' : '접기';
       });
@@ -4540,12 +4557,14 @@
     // Clear autosave when user explicitly clicks clearAll()
     const _origClearAll = clearAll;
     clearAll = function() {
+      isViewingDemo = false;
       try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {}
       _origClearAll();
     };
 
     // Warn before accidental tab close / refresh if chart has data
     window.addEventListener('beforeunload', (e) => {
+      if (isViewingDemo) return;
       const hasData = appState.pages.some(p =>
         (p.inputs && (p.inputs['f-name'] || p.inputs['f-chart-no'])) ||
         (p.slots && p.slots.some(slotHasAnyData))
