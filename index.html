@@ -957,18 +957,17 @@
           <span id="mobile-camera-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#B4533C]"></span>
         </button>
         <input id="input-instant-camera" type="file" accept="image/*" capture="environment" class="hidden" />
-        <button id="btn-save-menu" type="button" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 min-h-[38px] rounded-full text-xs sm:text-sm font-extrabold glass-btn-dark cursor-pointer whitespace-nowrap">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button id="btn-save-menu" type="button" aria-label="저장" title="저장" class="inline-flex items-center justify-center sm:gap-1.5 w-[38px] h-[38px] sm:w-auto sm:h-auto sm:px-4 sm:min-h-[38px] rounded-full text-xs sm:text-sm font-extrabold glass-btn-dark cursor-pointer whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
           </svg>
-          <span>저장</span>
+          <span class="hidden sm:inline">저장</span>
         </button>
-        <button id="btn-print" type="button" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 min-h-[38px] rounded-full text-xs sm:text-sm font-extrabold glass-btn-primary cursor-pointer whitespace-nowrap">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button id="btn-print" type="button" aria-label="인쇄 / PDF / PNG" title="인쇄 / PDF / PNG" class="inline-flex items-center justify-center sm:gap-1.5 w-[38px] h-[38px] sm:w-auto sm:h-auto sm:px-4 sm:min-h-[38px] rounded-full text-xs sm:text-sm font-extrabold glass-btn-primary cursor-pointer whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
           </svg>
           <span class="hidden sm:inline">인쇄 / PDF / PNG</span>
-          <span class="sm:hidden">인쇄</span>
         </button>
 
         <!-- More Menu Button (3 dots: Theme + Mobile quick actions) -->
@@ -4556,10 +4555,10 @@
       const pet = (document.getElementById('f-name') && document.getElementById('f-name').value.trim()) || '마취사진';
       const safePet = pet.replace(/[\\/:*?"<>|\s]+/g, '_');
       const now = new Date();
-      const hhmm = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+      const hhmmss = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
       const extMatch = origName.match(/\.([a-zA-Z0-9]{2,5})$/);
       const ext = extMatch ? extMatch[1].toLowerCase() : 'jpg';
-      return `${safePet}_${hhmm}.${ext}`;
+      return `${safePet}_${hhmmss}.${ext}`;
     }
 
     function clearInstantPhoto(notify = false) {
@@ -4595,25 +4594,11 @@
       modal.classList.remove('flex');
     }
 
-    async function saveInstantPhoto() {
+    function saveInstantPhoto() {
       if (!instantPhotoState.file || !instantPhotoState.url) {
         showToast('저장할 사진이 없습니다.');
         return;
       }
-      const namedFile = new File([instantPhotoState.file], instantPhotoState.filename, {
-        type: instantPhotoState.file.type || 'image/jpeg'
-      });
-      // Prefer Web Share API on mobile (allows 1-tap 'Save Image' to iOS Photos)
-      if (navigator.canShare && navigator.share && navigator.canShare({ files: [namedFile] })) {
-        try {
-          await navigator.share({ files: [namedFile], title: instantPhotoState.filename });
-          showToast('사진 공유/저장 창을 열었습니다.');
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
-      }
-      // Fallback: direct file download (Android Gallery / Desktop)
       const a = document.createElement('a');
       a.href = instantPhotoState.url;
       a.download = instantPhotoState.filename;
