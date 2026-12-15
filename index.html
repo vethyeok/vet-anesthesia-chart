@@ -561,8 +561,33 @@
       color: var(--glass-input-text);
       font-size: 16px;
       min-height: 44px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
       box-shadow: none;
       transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    /* iOS Safari intrinsic width & overlap guard for time/date inputs inside CSS Grid */
+    input[type="time"].m-input,
+    input[type="date"].m-input {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow: hidden;
+      text-align: center;
+      padding-left: 10px;
+      padding-right: 10px;
+      line-height: 1.25;
+    }
+    input[type="time"].m-input::-webkit-date-and-time-value {
+      text-align: center;
+      min-width: 0;
+      max-width: 100%;
+      margin: 0;
     }
     .m-input::placeholder {
       color: var(--glass-input-placeholder);
@@ -1072,16 +1097,16 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="ctrl-start-time" class="block text-xs font-bold glass-text-muted mb-1.5">현재 장 시작 시간</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="min-w-0">
+              <label for="ctrl-start-time" class="block text-xs font-bold glass-text-muted mb-1.5 truncate">현재 장 시작 시간</label>
               <input id="ctrl-start-time" type="time" value="16:05"
-                class="m-input w-full rounded-2xl px-3.5 py-2 font-extrabold tabular-nums" />
+                class="m-input w-full min-w-0 max-w-full rounded-2xl px-2.5 py-2 font-extrabold tabular-nums" />
             </div>
-            <div>
-              <label for="ctrl-weight" class="block text-xs font-bold glass-text-muted mb-1.5">체중 (kg · 최대 100)</label>
+            <div class="min-w-0">
+              <label for="ctrl-weight" class="block text-xs font-bold glass-text-muted mb-1.5 truncate">체중 (kg · 최대 100)</label>
               <input id="ctrl-weight" type="text" inputmode="decimal" autocomplete="off" value="" placeholder="예: 6.15"
-                class="m-input w-full rounded-2xl px-3.5 py-2 font-extrabold tabular-nums" />
+                class="m-input w-full min-w-0 max-w-full rounded-2xl px-3 py-2 font-extrabold tabular-nums" />
             </div>
           </div>
 
@@ -1119,7 +1144,7 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
-            <div>
+            <div class="min-w-0">
               <label for="m-f-name" class="block text-xs font-bold glass-text-muted mb-1">환자명 (Name)</label>
               <input id="m-f-name" data-sync-input="f-name" type="text" placeholder="예: 보리" class="m-input w-full rounded-2xl px-3.5 py-2 font-bold" />
             </div>
