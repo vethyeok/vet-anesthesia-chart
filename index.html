@@ -1647,7 +1647,7 @@
             </div>
 
             <div class="relative border-r-[1.5px] border-[#111] bg-white select-none" style="height: 456px;">
-              <svg id="graph-svg" viewBox="0 0 504 456" preserveAspectRatio="none" class="w-full h-full block"></svg>
+              <svg id="graph-svg" viewBox="0 0 504 456" preserveAspectRatio="none" class="w-full h-full block" style="touch-action: none; -webkit-user-select: none; user-select: none;"></svg>
             </div>
 
             <div class="flex flex-col">
@@ -2387,7 +2387,7 @@
     }
 
     function yToVitalVal(y) {
-      const rel = Math.max(3, Math.min(VIT_H - 3, y - INH_H));
+      const rel = Math.max(3, Math.min((TOTAL_H - INH_H) - 3, y - INH_H));
       const rowCenter = rel / VIT_ROW;
       let val;
       if (rowCenter <= 11.5) {
@@ -2477,7 +2477,7 @@
         if (Number.isFinite(s.inh)) {
           const y = inhValToY(s.inh, pageObj);
           parts.push(`<path d="M${cx - 3} ${y - 1} L${cx - 0.5} ${y + 2.5} L${cx + 4} ${y - 3.5}" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="inh" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="inh" cx="${cx}" cy="${y}" r="14" fill="transparent" pointer-events="all" />`);
         }
         if (Number.isFinite(s.sys) && Number.isFinite(s.dia)) {
           parts.push(`<line x1="${cx}" y1="${vitalValToY(s.sys)}" x2="${cx}" y2="${vitalValToY(s.dia)}" stroke="#444444" stroke-width="0.7" stroke-dasharray="1.5,1.5" pointer-events="none" />`);
@@ -2485,32 +2485,32 @@
         if (Number.isFinite(s.pulse)) {
           const y = vitalValToY(s.pulse);
           parts.push(`<circle cx="${cx}" cy="${y}" r="2.6" fill="#111111" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="pulse" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="pulse" cx="${cx}" cy="${y}" r="14" fill="transparent" pointer-events="all" />`);
         }
         if (Number.isFinite(s.resp)) {
           const y = vitalValToY(s.resp);
           parts.push(`<circle cx="${cx}" cy="${y}" r="2.9" fill="#FFFFFF" stroke="#111111" stroke-width="1.3" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="resp" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="resp" cx="${cx}" cy="${y}" r="14" fill="transparent" pointer-events="all" />`);
         }
         if (Number.isFinite(s.etco2)) {
           const y = vitalValToY(s.etco2);
           parts.push(`<path d="M${cx - 2.8} ${y - 2.8} L${cx + 2.8} ${y + 2.8} M${cx + 2.8} ${y - 2.8} L${cx - 2.8} ${y + 2.8}" fill="none" stroke="#111111" stroke-width="1.3" stroke-linecap="round" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="etco2" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="etco2" cx="${cx}" cy="${y}" r="14" fill="transparent" pointer-events="all" />`);
         }
         if (Number.isFinite(s.sys)) {
           const y = vitalValToY(s.sys);
           parts.push(`<path d="M${cx - 3.1} ${y - 3} L${cx} ${y + 1.4} L${cx + 3.1} ${y - 3}" fill="none" stroke="#111111" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="sys" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="sys" cx="${cx}" cy="${y}" r="14" fill="transparent" pointer-events="all" />`);
         }
         if (Number.isFinite(s.dia)) {
           const y = vitalValToY(s.dia);
           parts.push(`<path d="M${cx - 3.1} ${y + 3} L${cx} ${y - 1.4} L${cx + 3.1} ${y + 3}" fill="none" stroke="#111111" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="dia" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="dia" cx="${cx}" cy="${y}" r="14" fill="transparent" pointer-events="all" />`);
         }
         if (Number.isFinite(s.mean)) {
           const y = vitalValToY(s.mean);
           parts.push(`<line x1="${cx - 3.6}" y1="${y}" x2="${cx + 3.6}" y2="${y}" stroke="#111111" stroke-width="1.6" stroke-linecap="round" pointer-events="none" />`);
-          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="mean" cx="${cx}" cy="${y}" r="11" fill="transparent" />`);
+          if (interactive) parts.push(`<circle class="drag-handle no-print" data-slot="${i}" data-metric="mean" cx="${cx}" cy="${y}" r="14" fill="transparent" pointer-events="all" />`);
         }
         if (s.surgStart) {
           parts.push(`<circle cx="${cx}" cy="${INH_H + 7}" r="4.1" fill="#FFFFFF" stroke="#111111" stroke-width="1.2" /><circle cx="${cx}" cy="${INH_H + 7}" r="1.4" fill="#111111" />`);
@@ -3439,89 +3439,173 @@
       loadSlotIntoEditor();
     }
 
-    // ── Direct Drag-to-Adjust on SVG Vitals Graph ──
+    // ── Direct Drag-to-Adjust on SVG Vitals Graph (iOS Safari Touch + PC Mouse) ──
     const graphSvg = document.getElementById('graph-svg');
     const dragTooltip = document.getElementById('drag-tooltip');
+    let lastTouchTs = 0;
 
     function positionDragTooltip(clientX, clientY, text) {
       dragTooltip.textContent = text;
       const vw = window.innerWidth;
       const tipW = dragTooltip.offsetWidth || 120;
       const x = Math.max(12, Math.min(vw - tipW - 12, clientX - tipW / 2));
-      const y = Math.max(56, clientY - 56);
+      const y = Math.max(56, clientY - 62);
       dragTooltip.style.left = `${x}px`;
       dragTooltip.style.top = `${y}px`;
     }
 
-    // Prevent mobile browser scroll hijacking when touching a drag handle
-    graphSvg.addEventListener('touchstart', (e) => {
-      if (e.target.closest('.drag-handle')) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    window.addEventListener('touchmove', (e) => {
-      if (dragState) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    graphSvg.addEventListener('pointerdown', (e) => {
-      const handle = e.target.closest('.drag-handle');
+    // Scale-aware hit test: checks direct .drag-handle first, then nearest plotted marker within 28px screen radius
+    function findNearestDragTarget(clientX, clientY, rawTarget) {
+      const handle = rawTarget && rawTarget.closest ? rawTarget.closest('.drag-handle') : null;
       if (handle) {
-        e.preventDefault();
-        const slotIdx = parseInt(handle.dataset.slot, 10);
-        const metric = handle.dataset.metric;
+        return {
+          slotIdx: parseInt(handle.dataset.slot, 10),
+          metric: handle.dataset.metric
+        };
+      }
+      const rect = graphSvg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const scaleX = rect.width / 504;
+      const scaleY = rect.height / TOTAL_H;
+      const colW = 504 / TOTAL_SLOTS;
+      const pageObj = curPage();
+      const maxScreenDist = 28; // generous fingertip hit radius even in zoomed-out Fit mode
+      let best = null;
+      let bestDist = maxScreenDist;
+
+      pageObj.slots.forEach((s, i) => {
+        const cx = i * colW + colW / 2;
+        const sx = rect.left + cx * scaleX;
+        if (Math.abs(sx - clientX) > maxScreenDist) return;
+        const candidates = [
+          ['inh', s.inh, (v) => inhValToY(v, pageObj)],
+          ['pulse', s.pulse, vitalValToY],
+          ['resp', s.resp, vitalValToY],
+          ['etco2', s.etco2, vitalValToY],
+          ['sys', s.sys, vitalValToY],
+          ['mean', s.mean, vitalValToY],
+          ['dia', s.dia, vitalValToY]
+        ];
+        for (const [metric, val, toY] of candidates) {
+          if (!Number.isFinite(val)) continue;
+          const sy = rect.top + toY(val) * scaleY;
+          const dist = Math.hypot(sx - clientX, sy - clientY);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = { slotIdx: i, metric };
+          }
+        }
+      });
+      return best;
+    }
+
+    function startGraphInteraction(clientX, clientY, rawTarget, mode, touchId) {
+      const hit = findNearestDragTarget(clientX, clientY, rawTarget);
+      if (hit) {
+        const { slotIdx, metric } = hit;
         appState.selectedSlot = slotIdx;
-        dragState = { slotIdx, metric, pointerId: e.pointerId };
+        dragState = { slotIdx, metric, mode, touchId };
         document.body.classList.add('is-dragging-graph');
-        try { graphSvg.setPointerCapture(e.pointerId); } catch (err) {}
+        renderGraphSvg();
         renderSlotDropdown();
         loadSlotIntoEditor();
         dragTooltip.classList.remove('hidden');
-        positionDragTooltip(e.clientX, e.clientY, `${METRIC_LABELS[metric]}: ${curPage().slots[slotIdx][metric]}`);
-        return;
+        const curVal = curPage().slots[slotIdx][metric];
+        positionDragTooltip(clientX, clientY, `${METRIC_LABELS[metric]}: ${curVal}${metric === 'inh' ? '%' : ''}`);
+        return true;
       }
-
+      // Empty area tap/click: select that time slot
       const rect = graphSvg.getBoundingClientRect();
-      const relX = e.clientX - rect.left;
-      appState.selectedSlot = Math.min(TOTAL_SLOTS - 1, Math.max(0, Math.floor((relX / rect.width) * TOTAL_SLOTS)));
-      renderGraphSvg();
-      renderSlotDropdown();
-      loadSlotIntoEditor();
-    });
+      if (rect.width > 0) {
+        const relX = clientX - rect.left;
+        appState.selectedSlot = Math.min(TOTAL_SLOTS - 1, Math.max(0, Math.floor((relX / rect.width) * TOTAL_SLOTS)));
+        renderGraphSvg();
+        renderSlotDropdown();
+        loadSlotIntoEditor();
+      }
+      return false;
+    }
 
-    window.addEventListener('pointermove', (e) => {
+    function moveGraphDrag(clientX, clientY) {
       if (!dragState) return;
-      if (dragState.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
-      e.preventDefault();
       const rect = graphSvg.getBoundingClientRect();
-      const svgY = ((e.clientY - rect.top) / rect.height) * TOTAL_H;
+      if (!rect.height) return;
+      const svgY = ((clientY - rect.top) / rect.height) * TOTAL_H;
       const { slotIdx, metric } = dragState;
       const newVal = metric === 'inh' ? yToInhVal(svgY) : yToVitalVal(svgY);
       curPage().slots[slotIdx][metric] = newVal;
 
       renderGraphSvg();
       const inputMap = { inh: 'v-inh', pulse: 'v-pulse', resp: 'v-resp', etco2: 'v-etco2', sys: 'v-sys', mean: 'v-mean', dia: 'v-dia' };
-      document.getElementById(inputMap[metric]).value = newVal;
+      const inp = document.getElementById(inputMap[metric]);
+      if (inp) inp.value = newVal;
 
-      positionDragTooltip(e.clientX, e.clientY, `${METRIC_LABELS[metric]}: ${newVal}${metric === 'inh' ? '%' : ''}`);
-    });
+      positionDragTooltip(clientX, clientY, `${METRIC_LABELS[metric]}: ${newVal}${metric === 'inh' ? '%' : ''}`);
+    }
 
-    function endDrag(e) {
+    function endDrag() {
       if (!dragState) return;
-      if (e && dragState.pointerId !== undefined && e.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
-      const { metric, slotIdx, pointerId } = dragState;
+      const { metric, slotIdx } = dragState;
       const finalVal = curPage().slots[slotIdx][metric];
       dragState = null;
       document.body.classList.remove('is-dragging-graph');
       dragTooltip.classList.add('hidden');
-      try { if (pointerId !== undefined) graphSvg.releasePointerCapture(pointerId); } catch (err) {}
+      renderGraphSvg();
       loadSlotIntoEditor();
+      if (typeof scheduleAutosave === 'function') scheduleAutosave();
       showToast(`${METRIC_LABELS[metric]} → ${finalVal}${metric === 'inh' ? '%' : ''} 변경됨`);
     }
-    window.addEventListener('pointerup', endDrag);
-    window.addEventListener('pointercancel', endDrag);
+
+    // Touch events (iOS Safari / Android Chrome — immune to innerHTML re-render target destruction)
+    graphSvg.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      lastTouchTs = Date.now();
+      const t = e.touches[0];
+      const started = startGraphInteraction(t.clientX, t.clientY, e.target, 'touch', t.identifier);
+      if (started) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!dragState || dragState.mode !== 'touch') return;
+      const t = Array.from(e.touches).find(x => x.identifier === dragState.touchId) || e.touches[0];
+      if (!t) return;
+      e.preventDefault();
+      moveGraphDrag(t.clientX, t.clientY);
+    }, { passive: false });
+
+    window.addEventListener('touchend', (e) => {
+      if (!dragState || dragState.mode !== 'touch') return;
+      lastTouchTs = Date.now();
+      endDrag();
+    });
+
+    window.addEventListener('touchcancel', () => {
+      if (!dragState || dragState.mode !== 'touch') return;
+      endDrag();
+    });
+
+    // Mouse events (PC desktop browsers — immune to innerHTML re-render target destruction)
+    graphSvg.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      if (Date.now() - lastTouchTs < 500) return; // ignore synthetic mouse event after touch
+      const started = startGraphInteraction(e.clientX, e.clientY, e.target, 'mouse', null);
+      if (started) {
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!dragState || dragState.mode !== 'mouse') return;
+      e.preventDefault();
+      moveGraphDrag(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!dragState || dragState.mode !== 'mouse') return;
+      endDrag();
+    });
 
     // ── Event Listeners ──
     document.getElementById('page-tabs-wrap').addEventListener('click', (e) => {
