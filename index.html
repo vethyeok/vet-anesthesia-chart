@@ -710,6 +710,10 @@
       color: var(--text-muted, #7D6859);
       cursor: pointer;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       background: transparent;
       transition: background-color 0.12s ease, color 0.12s ease;
     }
@@ -717,7 +721,8 @@
       background: rgba(124, 82, 51, 0.14);
       color: #7C5233;
     }
-    .vital-step-btn:active {
+    .vital-step-btn:active,
+    .vital-step-btn.is-holding {
       background: rgba(124, 82, 51, 0.26);
       color: #4A3222;
     }
@@ -1836,6 +1841,33 @@
         <div class="pt-2.5 border-t glass-divider text-center text-[11px] font-semibold glass-text-muted tracking-wide">
           © 2026 DVM LHM. All rights reserved.
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE / iOS SAFE EXPORT RESULT MODAL (Prevents Safari/KakaoTalk blank freeze & raw PDF text) -->
+  <div id="export-result-modal" class="no-print fixed inset-0 z-[55] hidden items-center justify-center glass-modal-overlay p-4" role="dialog" aria-modal="true" aria-labelledby="export-result-title">
+    <div class="w-full max-w-md max-h-[86vh] flex flex-col rounded-3xl glass-modal-card overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 glass-modal-header shrink-0">
+        <div class="min-w-0">
+          <h3 id="export-result-title" class="text-sm sm:text-base font-extrabold glass-text-heading leading-tight">파일 저장 준비 완료</h3>
+          <p id="export-result-filename" class="text-[11px] font-semibold glass-text-muted truncate mt-0.5"></p>
+        </div>
+        <button id="btn-close-export-result" type="button" aria-label="닫기" class="w-8 h-8 rounded-full flex items-center justify-center glass-pill-idle font-bold cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3 overflow-y-auto">
+        <p id="export-result-tip" class="text-xs font-semibold glass-text-secondary leading-relaxed"></p>
+
+        <button id="btn-export-native-share" type="button" class="w-full min-h-[46px] px-4 py-2.5 rounded-full text-sm font-extrabold glass-btn-primary cursor-pointer flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 3v12m0-12l-4 4m4-4l4 4" />
+          </svg>
+          <span id="btn-export-native-share-label">공유 / 저장하기</span>
+        </button>
+
+        <div id="export-result-links" class="space-y-2"></div>
+        <div id="export-result-previews" class="space-y-3"></div>
       </div>
     </div>
   </div>
@@ -4006,6 +4038,179 @@
       return clone;
     }
 
+    const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isKakaoInApp = /KAKAOTALK/i.test(navigator.userAgent);
+    const useMobileExportSheet = isIOSDevice || isKakaoInApp;
+
+    let isExportBusy = false;
+    let activeExportUrls = [];
+    let activeExportFiles = [];
+    let activeExportKind = 'png';
+
+    const exportResultModal = document.getElementById('export-result-modal');
+    const exportResultTitle = document.getElementById('export-result-title');
+    const exportResultFilename = document.getElementById('export-result-filename');
+    const exportResultTip = document.getElementById('export-result-tip');
+    const exportNativeShareBtn = document.getElementById('btn-export-native-share');
+    const exportNativeShareLabel = document.getElementById('btn-export-native-share-label');
+    const exportResultLinks = document.getElementById('export-result-links');
+    const exportResultPreviews = document.getElementById('export-result-previews');
+
+    function revokeActiveExportUrls() {
+      activeExportUrls.forEach(u => {
+        try { URL.revokeObjectURL(u); } catch (_) {}
+      });
+      activeExportUrls = [];
+      activeExportFiles = [];
+      if (exportResultLinks) exportResultLinks.innerHTML = '';
+      if (exportResultPreviews) exportResultPreviews.innerHTML = '';
+    }
+
+    function closeExportResultModal() {
+      if (exportResultModal) {
+        exportResultModal.classList.add('hidden');
+        exportResultModal.classList.remove('flex');
+      }
+      setTimeout(revokeActiveExportUrls, 400);
+    }
+
+    function openExportResultModal({ kind, title, items }) {
+      revokeActiveExportUrls();
+      activeExportKind = kind;
+      exportResultTitle.textContent = title;
+      exportResultFilename.textContent = items.length === 1
+        ? items[0].fileName
+        : `${items[0].fileName} 외 ${items.length - 1}개`;
+
+      const files = [];
+      items.forEach(item => {
+        const url = URL.createObjectURL(item.blob);
+        activeExportUrls.push(url);
+        item.url = url;
+        try {
+          files.push(new File([item.blob], item.fileName, { type: item.mimeType }));
+        } catch (_) {}
+      });
+      activeExportFiles = files;
+
+      const canNativeFileShare = !!(navigator.share && files.length > 0 && (!navigator.canShare || navigator.canShare({ files })));
+      exportNativeShareBtn.classList.toggle('hidden', !canNativeFileShare);
+      exportNativeShareBtn.classList.toggle('flex', canNativeFileShare);
+      exportNativeShareLabel.textContent = kind === 'pdf' ? '공유 / 파일에 저장 (PDF)' : '공유 / 사진에 저장 (PNG)';
+
+      if (kind === 'png') {
+        exportResultTip.textContent = canNativeFileShare
+          ? "아래 버튼을 눌러 '이미지 저장'을 선택하거나, 미리보기 이미지를 길게 눌러 사진첩에 저장하세요."
+          : "아래 이미지를 길게 눌러 '사진에 저장'해 주세요.";
+      } else {
+        exportResultTip.textContent = canNativeFileShare
+          ? "아래 '공유 / 파일에 저장' 버튼을 눌러 iPhone 파일 앱에 저장하거나 바로 공유할 수 있습니다."
+          : "아래 버튼을 눌러 PDF 파일을 열거나 저장해 주세요.";
+      }
+
+      // Skip raw PNG blob anchor inside KakaoTalk WKWebView to prevent navigation freeze
+      exportResultLinks.innerHTML = '';
+      if (!(isKakaoInApp && kind === 'png')) {
+        items.forEach((item, idx) => {
+          const a = document.createElement('a');
+          a.href = item.url;
+          a.download = item.fileName;
+          if (kind === 'pdf') {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
+          a.className = 'w-full min-h-[42px] px-4 py-2 rounded-full text-xs font-extrabold glass-pill-idle flex items-center justify-center gap-1.5 cursor-pointer';
+          a.textContent = kind === 'pdf'
+            ? 'PDF 열기 / 다운로드'
+            : (items.length > 1 ? `Page ${idx + 1} PNG 다운로드` : 'PNG 파일 다운로드');
+          exportResultLinks.appendChild(a);
+        });
+      }
+
+      exportResultPreviews.innerHTML = '';
+      if (kind === 'png') {
+        items.forEach((item, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'space-y-1.5';
+          if (items.length > 1) {
+            const cap = document.createElement('div');
+            cap.className = 'text-[11px] font-extrabold glass-text-muted px-1';
+            cap.textContent = `Page ${idx + 1} / ${items.length} (길게 눌러 저장 가능)`;
+            wrap.appendChild(cap);
+          }
+          const img = document.createElement('img');
+          img.src = item.url;
+          img.alt = item.fileName;
+          img.className = 'w-full rounded-2xl border border-[#DFD3C5] bg-white shadow-sm select-auto';
+          img.style.webkitTouchCallout = 'default';
+          wrap.appendChild(img);
+          exportResultPreviews.appendChild(wrap);
+        });
+      }
+
+      exportResultModal.classList.remove('hidden');
+      exportResultModal.classList.add('flex');
+    }
+
+    if (exportNativeShareBtn) {
+      exportNativeShareBtn.addEventListener('click', async () => {
+        if (!activeExportFiles.length || !navigator.share) return;
+        try {
+          await navigator.share({
+            files: activeExportFiles,
+            title: activeExportFiles[0].name
+          });
+          showToast('공유/저장이 완료되었습니다.');
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          console.error(err);
+          showToast(activeExportKind === 'png'
+            ? "공유 창을 열 수 없습니다. 아래 이미지를 길게 눌러 '사진에 저장'해 주세요."
+            : "공유 창을 열 수 없습니다. 아래 'PDF 열기 / 다운로드'를 이용해 주세요.");
+        }
+      });
+    }
+    document.getElementById('btn-close-export-result').addEventListener('click', closeExportResultModal);
+    exportResultModal.addEventListener('click', (e) => {
+      if (e.target === exportResultModal) closeExportResultModal();
+    });
+
+    function triggerBlobDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => {
+        try { URL.revokeObjectURL(url); } catch (_) {}
+      }, 30000);
+    }
+
+    function canvasToPngBlob(canvas) {
+      return new Promise((resolve, reject) => {
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('PNG Blob 생성 실패'));
+          }, 'image/png');
+        } else {
+          try {
+            const dataUrl = canvas.toDataURL('image/png');
+            const parts = dataUrl.split(',');
+            const bin = atob(parts[1]);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            resolve(new Blob([arr], { type: 'image/png' }));
+          } catch (e) {
+            reject(e);
+          }
+        }
+      });
+    }
+
     async function renderPageToCanvas(p, idx, total) {
       const host = document.createElement('div');
       host.style.position = 'fixed';
@@ -4019,7 +4224,7 @@
       try {
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
         return await window.htmlToImage.toCanvas(clone, {
-          pixelRatio: 2,
+          pixelRatio: useMobileExportSheet ? 1.5 : 2,
           backgroundColor: '#FFFFFF',
           skipFonts: true,
           width: clone.offsetWidth,
@@ -4031,10 +4236,12 @@
     }
 
     async function exportToPdf() {
+      if (isExportBusy) return;
       if (typeof window.htmlToImage === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
         showToast('PDF 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.');
         return;
       }
+      isExportBusy = true;
       syncDomToCurrentPage();
       const total = appState.pages.length;
       setPrintExportBusy(true, `PDF 생성 중 (1 / ${total})...`);
@@ -4055,49 +4262,76 @@
           const offsetY = (pageH - drawH) / 2;
           if (i > 0) pdf.addPage();
           pdf.addImage(imgData, 'PNG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
+          canvas.width = 0;
+          canvas.height = 0;
         }
 
         const prefix = getExportFilePrefix();
         const fileName = total > 1 ? `${prefix}_${total}p.pdf` : `${prefix}.pdf`;
-        pdf.save(fileName);
+        const pdfBlob = new Blob([pdf.output('arraybuffer')], { type: 'application/pdf' });
         closePrintModal();
-        showToast(`PDF 파일(${fileName})이 저장되었습니다.`);
+
+        if (useMobileExportSheet) {
+          openExportResultModal({
+            kind: 'pdf',
+            title: 'PDF 저장 준비 완료',
+            items: [{ blob: pdfBlob, fileName, mimeType: 'application/pdf' }]
+          });
+        } else {
+          triggerBlobDownload(pdfBlob, fileName);
+          showToast(`PDF 파일(${fileName})이 저장되었습니다.`);
+        }
       } catch (err) {
         console.error(err);
         showToast('PDF 저장 중 오류가 발생했습니다.');
       } finally {
+        isExportBusy = false;
         setPrintExportBusy(false);
       }
     }
 
     async function exportToPng() {
+      if (isExportBusy) return;
       if (typeof window.htmlToImage === 'undefined') {
         showToast('이미지 변환 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.');
         return;
       }
+      isExportBusy = true;
       syncDomToCurrentPage();
       const total = appState.pages.length;
       const prefix = getExportFilePrefix();
       setPrintExportBusy(true, `PNG 생성 중 (1 / ${total})...`);
       try {
+        const items = [];
         for (let i = 0; i < total; i++) {
           setPrintExportBusy(true, `PNG 생성 중 (${i + 1} / ${total})...`);
           const canvas = await renderPageToCanvas(appState.pages[i], i, total);
-          const dataUrl = canvas.toDataURL('image/png');
-          const a = document.createElement('a');
-          a.href = dataUrl;
-          a.download = total > 1 ? `${prefix}_P${i + 1}.png` : `${prefix}.png`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          if (i < total - 1) await new Promise(r => setTimeout(r, 250));
+          const blob = await canvasToPngBlob(canvas);
+          canvas.width = 0;
+          canvas.height = 0;
+          const fileName = total > 1 ? `${prefix}_P${i + 1}.png` : `${prefix}.png`;
+          items.push({ blob, fileName, mimeType: 'image/png' });
         }
+
         closePrintModal();
-        showToast(total > 1 ? `PNG 이미지 ${total}장이 저장되었습니다.` : 'PNG 이미지가 저장되었습니다.');
+        if (useMobileExportSheet) {
+          openExportResultModal({
+            kind: 'png',
+            title: total > 1 ? `PNG 이미지 ${total}장 준비 완료` : 'PNG 저장 준비 완료',
+            items
+          });
+        } else {
+          for (let i = 0; i < items.length; i++) {
+            triggerBlobDownload(items[i].blob, items[i].fileName);
+            if (i < items.length - 1) await new Promise(r => setTimeout(r, 250));
+          }
+          showToast(total > 1 ? `PNG 이미지 ${total}장이 저장되었습니다.` : 'PNG 이미지가 저장되었습니다.');
+        }
       } catch (err) {
         console.error(err);
         showToast('PNG 저장 중 오류가 발생했습니다.');
       } finally {
+        isExportBusy = false;
         setPrintExportBusy(false);
       }
     }
@@ -4539,21 +4773,75 @@
       }
       if (id === 'v-fluid') updateFluidFoldHint();
     }
-    document.getElementById('pane-vitals').addEventListener('click', (e) => {
-      const btn = e.target.closest('.vital-step-btn');
-      if (!btn) return;
-      const id = btn.dataset.stepTarget;
-      const dir = parseInt(btn.dataset.stepDir, 10) || 1;
-      const el = document.getElementById(id);
-      if (!el) return;
-      const rule = getVitalRule(id);
-      const cur = parseFloat(el.value);
-      let next = Number.isFinite(cur) ? (cur + dir * rule.step) : rule.def;
-      next = Math.max(rule.min, Math.min(rule.max, Math.round(next * 10) / 10));
-      el.value = rule.decimals === 0 ? String(Math.round(next)) : String(next);
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+    // Vital stepper buttons: short tap = 1 step; hold >= 3s = continuous adjustment while held
+    (function bindVitalStepperHold() {
+      const VITAL_HOLD_DELAY_MS = 3000;
+      const VITAL_REPEAT_MS = 110;
+      const paneVitals = document.getElementById('pane-vitals');
+      if (!paneVitals) return;
+
+      let holdTimer = null;
+      let repeatTimer = null;
+      let activeBtn = null;
+      let activePointerId = null;
+
+      function applyVitalStep(btn) {
+        const id = btn.dataset.stepTarget;
+        const dir = parseInt(btn.dataset.stepDir, 10) || 1;
+        const el = document.getElementById(id);
+        if (!el) return;
+        const rule = getVitalRule(id);
+        const cur = parseFloat(el.value);
+        let next = Number.isFinite(cur) ? (cur + dir * rule.step) : rule.def;
+        next = Math.max(rule.min, Math.min(rule.max, Math.round(next * 10) / 10));
+        el.value = rule.decimals === 0 ? String(Math.round(next)) : String(next);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      function stopVitalHold() {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = null; }
+        if (activeBtn) { activeBtn.classList.remove('is-holding'); activeBtn = null; }
+        activePointerId = null;
+      }
+
+      paneVitals.addEventListener('contextmenu', (e) => {
+        if (e.target.closest('.vital-step-btn')) e.preventDefault();
+      });
+
+      paneVitals.addEventListener('pointerdown', (e) => {
+        const btn = e.target.closest('.vital-step-btn');
+        if (!btn) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        stopVitalHold();
+        activeBtn = btn;
+        activePointerId = e.pointerId;
+        btn.classList.add('is-holding');
+        if (btn.setPointerCapture) {
+          try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        applyVitalStep(btn);
+        holdTimer = setTimeout(() => {
+          if (activeBtn !== btn) return;
+          repeatTimer = setInterval(() => {
+            if (activeBtn !== btn) { stopVitalHold(); return; }
+            applyVitalStep(btn);
+          }, VITAL_REPEAT_MS);
+        }, VITAL_HOLD_DELAY_MS);
+      });
+
+      paneVitals.addEventListener('pointerup', (e) => {
+        if (activePointerId === null || e.pointerId === activePointerId) stopVitalHold();
+      });
+      paneVitals.addEventListener('pointercancel', stopVitalHold);
+      paneVitals.addEventListener('lostpointercapture', stopVitalHold);
+      window.addEventListener('blur', stopVitalHold);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopVitalHold();
+      });
+    })();
     ['v-inh', 'v-pulse', 'v-resp', 'v-etco2', 'v-sys', 'v-mean', 'v-dia', 'v-fluid', 'v-temp', 'v-spo2', 'v-o2'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
