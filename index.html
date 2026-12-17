@@ -712,7 +712,7 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      touch-action: manipulation;
+      touch-action: none;
       -webkit-tap-highlight-color: transparent;
       background: transparent;
       transition: background-color 0.12s ease, color 0.12s ease;
@@ -4776,14 +4776,19 @@
     // Vital stepper buttons: short tap = 1 step; hold >= 3s = continuous adjustment while held
     (function bindVitalStepperHold() {
       const VITAL_HOLD_DELAY_MS = 3000;
-      const VITAL_REPEAT_MS = 110;
+      const VITAL_FAST_AFTER_MS = 4500;
+      const VITAL_REPEAT_SLOW_MS = 95;
+      const VITAL_REPEAT_FAST_MS = 55;
       const paneVitals = document.getElementById('pane-vitals');
       if (!paneVitals) return;
 
       let holdTimer = null;
+      let fastTimer = null;
       let repeatTimer = null;
       let activeBtn = null;
-      let activePointerId = null;
+      let activeMode = null; // 'touch' | 'mouse'
+      let activeTouchId = null;
+      let lastTouchEndAt = 0;
 
       function applyVitalStep(btn) {
         const id = btn.dataset.stepTarget;
@@ -4799,44 +4804,90 @@
         el.dispatchEvent(new Event('change', { bubbles: true }));
       }
 
+      function startRepeating(intervalMs) {
+        if (repeatTimer) clearInterval(repeatTimer);
+        repeatTimer = setInterval(() => {
+          if (!activeBtn) { stopVitalHold(); return; }
+          applyVitalStep(activeBtn);
+        }, intervalMs);
+      }
+
       function stopVitalHold() {
         if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        if (fastTimer) { clearTimeout(fastTimer); fastTimer = null; }
         if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = null; }
         if (activeBtn) { activeBtn.classList.remove('is-holding'); activeBtn = null; }
-        activePointerId = null;
+        activeMode = null;
+        activeTouchId = null;
+      }
+
+      function beginHold(btn, mode, touchId) {
+        stopVitalHold();
+        activeBtn = btn;
+        activeMode = mode;
+        activeTouchId = touchId ?? null;
+        btn.classList.add('is-holding');
+        applyVitalStep(btn);
+
+        holdTimer = setTimeout(() => {
+          if (activeBtn !== btn) return;
+          startRepeating(VITAL_REPEAT_SLOW_MS);
+        }, VITAL_HOLD_DELAY_MS);
+
+        fastTimer = setTimeout(() => {
+          if (activeBtn !== btn) return;
+          startRepeating(VITAL_REPEAT_FAST_MS);
+        }, VITAL_FAST_AFTER_MS);
       }
 
       paneVitals.addEventListener('contextmenu', (e) => {
         if (e.target.closest('.vital-step-btn')) e.preventDefault();
       });
 
-      paneVitals.addEventListener('pointerdown', (e) => {
+      // Touch handling (iOS Safari / KakaoTalk WKWebView / Android Chrome)
+      // passive: false + preventDefault prevents scroll takeover and pointercancel on micro-jitter
+      paneVitals.addEventListener('touchstart', (e) => {
         const btn = e.target.closest('.vital-step-btn');
         if (!btn) return;
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
         e.preventDefault();
-        stopVitalHold();
-        activeBtn = btn;
-        activePointerId = e.pointerId;
-        btn.classList.add('is-holding');
-        if (btn.setPointerCapture) {
-          try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+        const t = e.changedTouches && e.changedTouches[0];
+        beginHold(btn, 'touch', t ? t.identifier : null);
+      }, { passive: false });
+
+      window.addEventListener('touchmove', (e) => {
+        if (activeMode !== 'touch' || !activeBtn) return;
+        e.preventDefault();
+      }, { passive: false });
+
+      function onTouchFinish(e) {
+        if (activeMode !== 'touch') return;
+        if (activeTouchId !== null && e.changedTouches) {
+          let matched = false;
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === activeTouchId) { matched = true; break; }
+          }
+          if (!matched) return;
         }
-        applyVitalStep(btn);
-        holdTimer = setTimeout(() => {
-          if (activeBtn !== btn) return;
-          repeatTimer = setInterval(() => {
-            if (activeBtn !== btn) { stopVitalHold(); return; }
-            applyVitalStep(btn);
-          }, VITAL_REPEAT_MS);
-        }, VITAL_HOLD_DELAY_MS);
+        lastTouchEndAt = Date.now();
+        stopVitalHold();
+      }
+      window.addEventListener('touchend', onTouchFinish, { passive: true });
+      window.addEventListener('touchcancel', onTouchFinish, { passive: true });
+
+      // Mouse handling (Desktop)
+      paneVitals.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        if (Date.now() - lastTouchEndAt < 500) return; // ignore synthesized mouse after touch
+        const btn = e.target.closest('.vital-step-btn');
+        if (!btn) return;
+        e.preventDefault();
+        beginHold(btn, 'mouse', null);
       });
 
-      paneVitals.addEventListener('pointerup', (e) => {
-        if (activePointerId === null || e.pointerId === activePointerId) stopVitalHold();
+      window.addEventListener('mouseup', () => {
+        if (activeMode === 'mouse') stopVitalHold();
       });
-      paneVitals.addEventListener('pointercancel', stopVitalHold);
-      paneVitals.addEventListener('lostpointercapture', stopVitalHold);
+
       window.addEventListener('blur', stopVitalHold);
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) stopVitalHold();
@@ -5154,7 +5205,11 @@
     }
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then((reg) => { reg.update().catch(() => {}); })
+          .catch(() => {});
+      });
     }
     applyThemeMode(getSavedThemeMode(), false);
     buildMedRows();
